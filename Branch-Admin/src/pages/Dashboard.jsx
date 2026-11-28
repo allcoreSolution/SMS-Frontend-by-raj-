@@ -192,11 +192,11 @@ const Dashboard = () => {
           </Link>
 
           <Link 
-            to="/payments" 
+            to="/fee-collections" 
             className="bg-slate-900/90 border border-slate-700/80 hover:bg-slate-800 text-slate-200 px-4 py-2.5 rounded-xl text-xs sm:text-[13px] font-bold shadow-xs flex items-center justify-center gap-2 transition-colors cursor-pointer"
           >
             <CreditCard className="w-4 h-4 text-orange-400" /> 
-            <span>Payment Ledger</span>
+            <span>Central Fee Collections</span>
           </Link>
         </div>
       </div>
@@ -360,8 +360,8 @@ const Dashboard = () => {
 
           <div className="pt-4 border-t border-gray-100 flex items-center justify-between text-xs text-gray-500 mt-4">
             <span>Showing all {branches.length} registered institutional branches</span>
-            <Link to="/reports/schools-usage" className="text-orange-600 hover:underline font-bold flex items-center gap-1">
-              Full Usage Report <ArrowUpRight className="w-3.5 h-3.5" />
+            <Link to="/branches" className="text-orange-600 hover:underline font-bold flex items-center gap-1">
+              Manage All Branches <ArrowUpRight className="w-3.5 h-3.5" />
             </Link>
           </div>
         </div>
@@ -491,33 +491,33 @@ const Dashboard = () => {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 relative z-10">
-          <Link to="/reports/schools-usage" className="bg-white p-4 rounded-xl border border-gray-200 shadow-2xs hover:shadow-md hover:border-blue-400 transition-all group flex items-start gap-3.5">
+          <Link to="/branches" className="bg-white p-4 rounded-xl border border-gray-200 shadow-2xs hover:shadow-md hover:border-blue-400 transition-all group flex items-start gap-3.5">
             <div className="w-10 h-10 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-              <BarChart2 className="w-5 h-5" />
-            </div>
-            <div>
-              <h4 className="font-bold text-[13.5px] text-gray-900 group-hover:text-blue-600 transition-colors">Campus Analytics</h4>
-              <p className="text-[12px] text-gray-500 leading-snug mt-0.5">Enrolment & system load trends per branch</p>
-            </div>
-          </Link>
-
-          <Link to="/branches" className="bg-white p-4 rounded-xl border border-gray-200 shadow-2xs hover:shadow-md hover:border-purple-400 transition-all group flex items-start gap-3.5">
-            <div className="w-10 h-10 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
               <Building2 className="w-5 h-5" />
             </div>
             <div>
-              <h4 className="font-bold text-[13.5px] text-gray-900 group-hover:text-purple-600 transition-colors">Manage Campuses</h4>
-              <p className="text-[12px] text-gray-500 leading-snug mt-0.5">Configure plans, domains & principals</p>
+              <h4 className="font-bold text-[13.5px] text-gray-900 group-hover:text-blue-600 transition-colors">Campus Directory</h4>
+              <p className="text-[12px] text-gray-500 leading-snug mt-0.5">Enrolment & student strength per branch</p>
             </div>
           </Link>
 
-          <Link to="/reports/fee-collections" className="bg-white p-4 rounded-xl border border-gray-200 shadow-2xs hover:shadow-md hover:border-emerald-400 transition-all group flex items-start gap-3.5">
+          <Link to="/fee-collections" className="bg-white p-4 rounded-xl border border-gray-200 shadow-2xs hover:shadow-md hover:border-emerald-400 transition-all group flex items-start gap-3.5">
             <div className="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
               <CreditCard className="w-5 h-5" />
             </div>
             <div>
-              <h4 className="font-bold text-[13.5px] text-gray-900 group-hover:text-emerald-600 transition-colors">Global Collections</h4>
+              <h4 className="font-bold text-[13.5px] text-gray-900 group-hover:text-emerald-600 transition-colors">Fee Collections</h4>
               <p className="text-[12px] text-gray-500 leading-snug mt-0.5">Every receipt across all branches in real-time</p>
+            </div>
+          </Link>
+
+          <Link to="/income-expense" className="bg-white p-4 rounded-xl border border-gray-200 shadow-2xs hover:shadow-md hover:border-purple-400 transition-all group flex items-start gap-3.5">
+            <div className="w-10 h-10 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+              <BarChart2 className="w-5 h-5" />
+            </div>
+            <div>
+              <h4 className="font-bold text-[13.5px] text-gray-900 group-hover:text-purple-600 transition-colors">Income & Expense</h4>
+              <p className="text-[12px] text-gray-500 leading-snug mt-0.5">Branch financial health & operating P&L</p>
             </div>
           </Link>
 
@@ -528,16 +528,6 @@ const Dashboard = () => {
             <div>
               <h4 className="font-bold text-[13.5px] text-gray-900 group-hover:text-amber-600 transition-colors">Attendance Trends</h4>
               <p className="text-[12px] text-gray-500 leading-snug mt-0.5">Daily presence rates across classrooms</p>
-            </div>
-          </Link>
-
-          <Link to="/reports/engagement-audit" className="bg-white p-4 rounded-xl border border-gray-200 shadow-2xs hover:shadow-md hover:border-rose-400 transition-all group flex items-start gap-3.5">
-            <div className="w-10 h-10 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-              <ShieldCheck className="w-5 h-5" />
-            </div>
-            <div>
-              <h4 className="font-bold text-[13.5px] text-gray-900 group-hover:text-rose-600 transition-colors">Engagement Audit</h4>
-              <p className="text-[12px] text-gray-500 leading-snug mt-0.5">Track module adoption & teacher activity</p>
             </div>
           </Link>
 
@@ -556,18 +546,28 @@ const Dashboard = () => {
               <LayoutTemplate className="w-5 h-5" />
             </div>
             <div>
-              <h4 className="font-bold text-[13.5px] text-gray-900 group-hover:text-pink-600 transition-colors">Print Templates</h4>
-              <p className="text-[12px] text-gray-500 leading-snug mt-0.5">Design certificates, admit cards & ID cards</p>
+              <h4 className="font-bold text-[13.5px] text-gray-900 group-hover:text-pink-600 transition-colors">Ready Templates</h4>
+              <p className="text-[12px] text-gray-500 leading-snug mt-0.5">Unified certificates, admit cards & ID cards</p>
             </div>
           </Link>
 
-          <Link to="/payments" className="bg-white p-4 rounded-xl border border-gray-200 shadow-2xs hover:shadow-md hover:border-orange-400 transition-all group flex items-start gap-3.5">
-            <div className="w-10 h-10 rounded-lg bg-orange-50 text-orange-600 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-              <CreditCard className="w-5 h-5" />
+          <Link to="/roles-permissions" className="bg-white p-4 rounded-xl border border-gray-200 shadow-2xs hover:shadow-md hover:border-rose-400 transition-all group flex items-start gap-3.5">
+            <div className="w-10 h-10 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+              <ShieldCheck className="w-5 h-5" />
             </div>
             <div>
-              <h4 className="font-bold text-[13.5px] text-gray-900 group-hover:text-orange-600 transition-colors">Subscriptions</h4>
-              <p className="text-[12px] text-gray-500 leading-snug mt-0.5">Invoices, renewal dates & payment approvals</p>
+              <h4 className="font-bold text-[13.5px] text-gray-900 group-hover:text-rose-600 transition-colors">Roles & Governance</h4>
+              <p className="text-[12px] text-gray-500 leading-snug mt-0.5">Branch managers, auditors & inspectors access</p>
+            </div>
+          </Link>
+
+          <Link to="/reports/login-logs" className="bg-white p-4 rounded-xl border border-gray-200 shadow-2xs hover:shadow-md hover:border-slate-500 transition-all group flex items-start gap-3.5">
+            <div className="w-10 h-10 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+              <Key className="w-5 h-5" />
+            </div>
+            <div>
+              <h4 className="font-bold text-[13.5px] text-gray-900 group-hover:text-slate-800 transition-colors">Sign-in Audits</h4>
+              <p className="text-[12px] text-gray-500 leading-snug mt-0.5">Security timestamps & multi-campus sign-ins</p>
             </div>
           </Link>
         </div>

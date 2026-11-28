@@ -6,22 +6,35 @@ import {
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
 import Swal from 'sweetalert2';
 import branchLocalDb from '../api/branchLocalDb';
+import branchAdminService from '../api/branchAdminService';
 import KpiCard from '../components/common/KpiCard';
 
 const AttendanceTrends = () => {
   const [branches, setBranches] = useState([]);
-  const [auditDate, setAuditDate] = useState('2026-10-12');
+  const [apiTrends, setApiTrends] = useState(null);
+  const [auditDate, setAuditDate] = useState(new Date().toISOString().slice(0, 10));
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    try {
-      const data = branchLocalDb.getBranches();
-      setBranches(data);
-    } catch (e) {
-      console.error(e);
-    } finally {
-      setLoading(false);
-    }
+    const fetchAttendance = async () => {
+      try {
+        const res = await branchAdminService.getAttendanceTrends();
+        if (res?.success && res.data?.trends && res.data.trends.length > 0) {
+          setApiTrends(res.data.trends);
+        }
+      } catch (err) {
+        console.warn('API attendance trends notice:', err);
+      }
+      try {
+        const data = branchLocalDb.getBranches();
+        setBranches(data);
+      } catch (e) {
+        console.error(e);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchAttendance();
   }, []);
 
   const avgPresence = branches.length > 0 ? (branches.reduce((s,b) => s + (parseFloat(b.attendance) || 0), 0) / branches.length) : 0;
@@ -33,7 +46,7 @@ const AttendanceTrends = () => {
   ];
 
   // Table items mapped from branches
-  const tableData = branches.map((b, i) => {
+  const tableData = apiTrends && apiTrends.length > 0 ? apiTrends : branches.map((b, i) => {
     const rateNum = parseFloat(b.attendance) || 92.0;
     const totalStudents = Number(b.students) || 500;
     const presentStudents = Math.round((rateNum / 100) * totalStudents);

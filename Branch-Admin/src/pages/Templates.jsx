@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import Swal from 'sweetalert2';
 import branchLocalDb from '../api/branchLocalDb';
+import branchAdminService from '../api/branchAdminService';
 import KpiCard from '../components/common/KpiCard';
 
 const Templates = () => {
@@ -38,12 +39,18 @@ const Templates = () => {
   };
   const [formData, setFormData] = useState(initialForm);
 
-  const loadTemplates = () => {
+  const loadTemplates = async () => {
     try {
-      const data = branchLocalDb.getTemplates();
-      setTemplates(data);
+      setLoading(true);
+      const res = await branchAdminService.getTemplates();
+      if (res?.success && Array.isArray(res.data) && res.data.length > 0) {
+        setTemplates(res.data);
+      } else {
+        setTemplates(branchLocalDb.getTemplates());
+      }
     } catch (err) {
       console.error(err);
+      setTemplates(branchLocalDb.getTemplates());
     } finally {
       setLoading(false);
     }

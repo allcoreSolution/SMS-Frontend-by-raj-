@@ -417,10 +417,10 @@ const Branches = () => {
                 onChange={(e) => setPlanFilter(e.target.value)}
                 className="w-full appearance-none pl-3.5 pr-8 py-2 border border-gray-200 rounded-lg text-sm text-gray-700 bg-white focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500"
               >
-                <option value="All">All Plans</option>
-                <option value="Enterprise Plan">Enterprise Plan</option>
-                <option value="Growth Plan">Growth Plan</option>
-                <option value="Standard Plan">Standard Plan</option>
+                <option value="All">All Campus Wings</option>
+                <option value="Enterprise Plan">Senior Secondary (K-12)</option>
+                <option value="Growth Plan">High School / Middle Wing</option>
+                <option value="Standard Plan">Primary & Nursery Wing</option>
               </select>
               <ChevronDown className="w-4 h-4 absolute right-3 top-[11px] text-gray-400 pointer-events-none" />
             </div>
@@ -731,16 +731,16 @@ const Branches = () => {
 
                 <div>
                   <label className="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
-                    Subscription Tier
+                    Campus Wing / Affiliation
                   </label>
                   <select 
                     value={formData.plan}
                     onChange={(e) => setFormData({ ...formData, plan: e.target.value })}
                     className="w-full px-3.5 py-2 border border-gray-200 rounded-lg text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 bg-white"
                   >
-                    <option value="Enterprise Plan">Enterprise Plan (Unlimited)</option>
-                    <option value="Growth Plan">Growth Plan (1,000 Students)</option>
-                    <option value="Standard Plan">Standard Plan (500 Students)</option>
+                    <option value="Enterprise Plan">Senior Secondary (K-12 Campus)</option>
+                    <option value="Growth Plan">High School / Middle Wing</option>
+                    <option value="Standard Plan">Primary & Nursery Campus</option>
                   </select>
                 </div>
 

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Filter, ChevronDown, Download, RotateCcw, Calendar, Search, PieChart, Info, Building2, FileText, CheckCircle2 } from 'lucide-react';
 import Swal from 'sweetalert2';
 import branchLocalDb from '../api/branchLocalDb';
+import branchAdminService from '../api/branchAdminService';
 import KpiCard from '../components/common/KpiCard';
 
 const FeeCollections = () => {
@@ -25,17 +26,27 @@ const FeeCollections = () => {
     keywords: ''
   });
 
-  useEffect(() => {
+  const loadData = async () => {
     try {
-      const data = branchLocalDb.getCollections();
+      setLoading(true);
+      const res = await branchAdminService.getCollections();
+      if (res?.success && Array.isArray(res.data) && res.data.length > 0) {
+        setCollections(res.data);
+      } else {
+        setCollections(branchLocalDb.getCollections());
+      }
       const brs = branchLocalDb.getBranches();
-      setCollections(data);
       setBranches(brs);
     } catch (e) {
       console.error(e);
+      setCollections(branchLocalDb.getCollections());
     } finally {
       setLoading(false);
     }
+  };
+
+  useEffect(() => {
+    loadData();
   }, []);
 
   const handleSearch = () => {

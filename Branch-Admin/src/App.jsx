@@ -130,7 +130,8 @@ const Sidebar = ({ isOpen, isDesktopOpen = true, setOpen, onToggle, onLogout }) 
   const links = [
     { name: 'Branch Overview', path: '/', icon: <BarChart2 className="w-4 h-4" /> },
     { name: 'My Branches', path: '/branches', icon: <Building2 className="w-4 h-4" />, badge: branchesCount },
-    { name: 'Payment History', path: '/payments', icon: <CreditCard className="w-4 h-4" /> },
+    { name: 'Fee Collections', path: '/fee-collections', icon: <CreditCard className="w-4 h-4" /> },
+    { name: 'Income & Expense', path: '/income-expense', icon: <FileText className="w-4 h-4" /> },
     { name: 'Ready Templates', path: '/templates', icon: <LayoutTemplate className="w-4 h-4" /> },
     { name: 'Roles & Permissions', path: '/roles-permissions', icon: <ShieldCheck className="w-4 h-4" /> },
     { name: 'Admin Profile', path: '/profile', icon: <User className="w-4 h-4" /> },
@@ -239,13 +240,9 @@ const Sidebar = ({ isOpen, isDesktopOpen = true, setOpen, onToggle, onLogout }) 
           {reportsOpen && (
             <div className="bg-[#050a17]/90 py-1.5 my-1 mx-2.5 rounded-xl flex flex-col font-medium border border-slate-800/60">
               {[
-                { name: 'Login Logs', path: '/reports/login-logs' },
-                { name: 'Schools Usage', path: '/reports/schools-usage' },
-                { name: 'Fee Collections', path: '/reports/fee-collections' },
-                { name: 'Income & Expense', path: '/reports/income-expense' },
                 { name: 'Attendance Trends', path: '/reports/attendance-trends' },
-                { name: 'Engagement Audit', path: '/reports/engagement-audit' },
-                { name: 'Communications', path: '/reports/communications' }
+                { name: 'Communications', path: '/reports/communications' },
+                { name: 'Login Logs', path: '/reports/login-logs' }
               ].map((link, idx) => {
                 const isSubActive = location.pathname === link.path;
                 return (
@@ -690,16 +687,23 @@ const App = () => {
                   <Route path="/dashboard" element={<Dashboard />} />
                   <Route path="/profile" element={<Profile />} />
                   <Route path="/branches" element={<Branches />} />
-                  <Route path="/payments" element={<Payments />} />
+                  <Route path="/fee-collections" element={<FeeCollections />} />
+                  <Route path="/income-expense" element={<IncomeExpense />} />
                   <Route path="/templates" element={<Templates />} />
-                  <Route path="/reports/login-logs" element={<LoginLogs />} />
-                  <Route path="/reports/schools-usage" element={<SchoolsUsage />} />
-                  <Route path="/reports/fee-collections" element={<FeeCollections />} />
-                  <Route path="/reports/income-expense" element={<IncomeExpense />} />
-                  <Route path="/reports/attendance-trends" element={<AttendanceTrends />} />
-                  <Route path="/reports/engagement-audit" element={<EngagementAudit />} />
-                  <Route path="/reports/communications" element={<CommunicationsReport />} />
                   <Route path="/roles-permissions" element={<RolesPermissions />} />
+
+                  {/* Reports & Audits */}
+                  <Route path="/reports/attendance-trends" element={<AttendanceTrends />} />
+                  <Route path="/reports/communications" element={<CommunicationsReport />} />
+                  <Route path="/reports/login-logs" element={<LoginLogs />} />
+
+                  {/* Clean Aliases & Backwards Compatibility */}
+                  <Route path="/payments" element={<Navigate to="/fee-collections" replace />} />
+                  <Route path="/reports/fee-collections" element={<Navigate to="/fee-collections" replace />} />
+                  <Route path="/reports/income-expense" element={<Navigate to="/income-expense" replace />} />
+                  <Route path="/reports/schools-usage" element={<Navigate to="/branches" replace />} />
+                  <Route path="/reports/engagement-audit" element={<Navigate to="/reports/attendance-trends" replace />} />
+
                   {/* Fallback to Dashboard to avoid any dead ends */}
                   <Route path="*" element={<Dashboard />} />
                 </Routes>

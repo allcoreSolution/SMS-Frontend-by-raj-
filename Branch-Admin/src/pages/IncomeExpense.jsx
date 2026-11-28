@@ -6,26 +6,39 @@ import {
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
 import Swal from 'sweetalert2';
 import branchLocalDb from '../api/branchLocalDb';
+import branchAdminService from '../api/branchAdminService';
 import KpiCard from '../components/common/KpiCard';
 
 const IncomeExpense = () => {
   const [branches, setBranches] = useState([]);
+  const [apiAccounts, setApiAccounts] = useState(null);
   const [selectedSchool, setSelectedSchool] = useState('All');
   const [dateFrom, setDateFrom] = useState('2026-04-01');
   const [dateTo, setDateTo] = useState('2027-03-31');
   const [activeTabHeads, setActiveTabHeads] = useState('Income');
 
   useEffect(() => {
-    try {
-      const data = branchLocalDb.getBranches();
-      setBranches(data);
-    } catch (e) {
-      console.error(e);
-    }
+    const fetchFinances = async () => {
+      try {
+        const res = await branchAdminService.getFinances();
+        if (res?.success && res.data?.accounts && res.data.accounts.length > 0) {
+          setApiAccounts(res.data.accounts);
+        }
+      } catch (err) {
+        console.warn('API finances notice:', err);
+      }
+      try {
+        const data = branchLocalDb.getBranches();
+        setBranches(data);
+      } catch (e) {
+        console.error(e);
+      }
+    };
+    fetchFinances();
   }, []);
 
   // Compute school financial accounts
-  const accounts = branches.map((b, i) => {
+  const accounts = apiAccounts && apiAccounts.length > 0 ? apiAccounts : branches.map((b, i) => {
     const rawIncome = b.collectedRaw || 0;
     const feeCol = rawIncome * 0.92;
     const otherInc = rawIncome * 0.08;

@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import Swal from 'sweetalert2';
 import branchLocalDb from '../api/branchLocalDb';
+import branchAdminService from '../api/branchAdminService';
 import KpiCard from '../components/common/KpiCard';
 
 const LoginLogs = () => {
@@ -26,14 +27,20 @@ const LoginLogs = () => {
     keyword: ''
   });
 
-  const loadLogs = () => {
+  const loadLogs = async () => {
     try {
-      const data = branchLocalDb.getLoginLogs();
+      setLoading(true);
+      const res = await branchAdminService.getLoginLogs();
+      if (res?.success && Array.isArray(res.data) && res.data.length > 0) {
+        setLogs(res.data);
+      } else {
+        setLogs(branchLocalDb.getLoginLogs());
+      }
       const brs = branchLocalDb.getBranches();
-      setLogs(data);
       setBranches(brs);
     } catch (e) {
       console.error(e);
+      setLogs(branchLocalDb.getLoginLogs());
     } finally {
       setLoading(false);
     }

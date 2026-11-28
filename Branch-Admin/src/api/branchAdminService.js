@@ -158,15 +158,21 @@ export const branchAdminService = {
     return { success: true, data: branchLocalDb.getPayments() };
   },
 
-  // Templates
+  // Templates from Central MongoDB
   getTemplates: async () => {
+    try {
+      const res = await axiosInstance.get('/branches/templates');
+      if (res.data?.success && Array.isArray(res.data.data) && res.data.data.length > 0) {
+        return res.data;
+      }
+    } catch (_) {}
     return { success: true, data: branchLocalDb.getTemplates() };
   },
 
-  // Collections
+  // Collections from Central MongoDB
   getCollections: async () => {
     try {
-      const res = await axiosInstance.get('/collect-fees');
+      const res = await axiosInstance.get('/branches/collections');
       if (res.data?.success && Array.isArray(res.data.data) && res.data.data.length > 0) {
         return res.data;
       }
@@ -174,8 +180,47 @@ export const branchAdminService = {
     return { success: true, data: branchLocalDb.getCollections() };
   },
 
-  // Login Logs
+  // Finances (P&L: Revenue vs Expenses) from Central MongoDB
+  getFinances: async () => {
+    try {
+      const res = await axiosInstance.get('/branches/finances');
+      if (res.data?.success && res.data.data) {
+        return res.data;
+      }
+    } catch (_) {}
+    return { success: false };
+  },
+
+  // Attendance Trends from Central MongoDB
+  getAttendanceTrends: async () => {
+    try {
+      const res = await axiosInstance.get('/branches/attendance-trends');
+      if (res.data?.success && res.data.data) {
+        return res.data;
+      }
+    } catch (_) {}
+    return { success: false };
+  },
+
+  // Communications / Circulars from Central MongoDB
+  getCommunications: async () => {
+    try {
+      const res = await axiosInstance.get('/branches/communications');
+      if (res.data?.success && Array.isArray(res.data.data) && res.data.data.length > 0) {
+        return res.data;
+      }
+    } catch (_) {}
+    return { success: true, data: [] };
+  },
+
+  // Login Logs from Central MongoDB
   getLoginLogs: async () => {
+    try {
+      const res = await axiosInstance.get('/branches/login-logs');
+      if (res.data?.success && Array.isArray(res.data.data) && res.data.data.length > 0) {
+        return res.data;
+      }
+    } catch (_) {}
     return { success: true, data: branchLocalDb.getLoginLogs() };
   },
 
