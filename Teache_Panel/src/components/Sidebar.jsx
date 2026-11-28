@@ -625,15 +625,6 @@ const Sidebar = () => {
                   <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300">TC/Cert</span>
                 </NavLink>
               </li>
-              {(hasAccess(['leads.pipeline.manage', 'front_office.enquiries.manage', 'leads']) || userRole === 'Staff') && (
-                <li>
-                  <NavLink to="/lead-dashboard" className={navLinkClass}>
-                    <Filter className="w-[18px] h-[18px] text-teal-400" />
-                    <span className="flex-1">{t('leadManagement', 'Admissions & Leads')}</span>
-                    <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-teal-500/20 text-teal-300">Leads</span>
-                  </NavLink>
-                </li>
-              )}
               <li>
                 <NavLink to="/apps-center" className={navLinkClass}>
                   <Grid className="w-[18px] h-[18px] text-orange-400" />
@@ -652,7 +643,7 @@ const Sidebar = () => {
               {(hasAccess(['cbc.assessments.manage', 'cbc', 'exams']) || userRole !== 'Staff') && (
                 <AssessmentMenu t={t} isOpen={openSubmenu === 'Assessment' || !!search.trim()} onToggle={() => toggleSubmenu('Assessment')} />
               )}
-              {(hasAccess(['leads.pipeline.manage', 'front_office.enquiries.manage', 'leads']) || userRole !== 'Staff') && (
+              {hasAccess(['leads.pipeline.manage', 'front_office.enquiries.manage', 'leads']) && (
                 <LeadManagementMenu t={t} isOpen={openSubmenu === 'Lead Management' || !!search.trim()} onToggle={() => toggleSubmenu('Lead Management')} />
               )}
               <SurveysMenu t={t} isOpen={openSubmenu === 'Surveys & Feedback' || !!search.trim()} onToggle={() => toggleSubmenu('Surveys & Feedback')} />
