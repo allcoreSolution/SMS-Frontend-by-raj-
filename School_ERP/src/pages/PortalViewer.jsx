@@ -2,9 +2,7 @@ import React, { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { 
   Building2, 
-  Crown, 
   Calculator, 
-  GitBranch, 
   GraduationCap, 
   Users, 
   Smartphone, 
@@ -15,59 +13,54 @@ import {
   Copy, 
   Check, 
   Terminal,
-  Grid
+  Grid,
+  Bus
 } from 'lucide-react';
 
 const portalConfig = {
-  'superadmin': {
-    name: 'Super Admin Dashboard',
-    role: 'Platform Owner',
-    port: 5179,
-    icon: Crown,
-    iconColor: 'text-purple-600',
-    badge: 'bg-purple-100 text-purple-700',
-    credentials: { email: 'admin123@gmail.com', pass: 'admin@123' },
-    command: 'npm run dev:superadmin'
+  'teacher': {
+    name: 'Teacher Panel',
+    role: 'Academic Teacher',
+    port: 5177,
+    prodUrl: 'https://sms-frontend-by-raj-teacher.onrender.com',
+    icon: GraduationCap,
+    iconColor: 'text-teal-600',
+    badge: 'bg-teal-100 text-teal-700',
+    credentials: { email: 'teacher@schoolerp.com', pass: 'admin@123' },
+    command: 'npm run dev:teacher'
   },
   'accountant': {
     name: 'Accountant Portal',
     role: 'Chief Accountant',
     port: 5178,
+    prodUrl: 'https://sms-frontend-by-raj-acc.onrender.com',
     icon: Calculator,
     iconColor: 'text-emerald-600',
     badge: 'bg-emerald-100 text-emerald-700',
     credentials: { email: 'accountant@allcoresolution.com', pass: 'admin@123' },
     command: 'npm run dev:accountant'
   },
-  'branch-admin': {
-    name: 'Branch Admin Portal',
-    role: 'Branch Manager',
-    port: 5174,
-    icon: GitBranch,
-    iconColor: 'text-amber-600',
-    badge: 'bg-amber-100 text-amber-700',
-    credentials: { email: 'admin@branch.com', pass: 'admin@123' },
-    command: 'npm run dev:branch'
-  },
-  'teacher': {
-    name: 'Teacher Panel',
-    role: 'Academic Teacher',
-    port: 5177,
-    icon: GraduationCap,
-    iconColor: 'text-teal-600',
-    badge: 'bg-teal-100 text-teal-700',
-    credentials: { email: 'admin123@gmail.com', pass: 'admin@123' },
-    command: 'npm run dev:teacher'
-  },
   'student': {
     name: 'Student & Parents Portal',
     role: 'Student / Parent',
     port: 5175,
+    prodUrl: 'https://sms-frontend-by-raj-student.onrender.com',
     icon: Users,
     iconColor: 'text-rose-600',
     badge: 'bg-rose-100 text-rose-700',
-    credentials: { email: 'admin123@gmail.com', pass: 'admin@123' },
+    credentials: { email: 'student@schoolerp.com', pass: 'admin@123' },
     command: 'npm run dev:student'
+  },
+  'driver': {
+    name: 'Driver & Fleet Portal',
+    role: 'Fleet Incharge / Driver',
+    port: 5176,
+    prodUrl: 'https://sms-frontend-by-raj-driver.onrender.com',
+    icon: Bus,
+    iconColor: 'text-amber-600',
+    badge: 'bg-amber-100 text-amber-700',
+    credentials: { email: 'driver@schoolerp.com', pass: 'admin@123' },
+    command: 'npm run dev:driver'
   },
   'app': {
     name: 'Mobile App Portal',
@@ -76,7 +69,7 @@ const portalConfig = {
     icon: Smartphone,
     iconColor: 'text-indigo-600',
     badge: 'bg-indigo-100 text-indigo-700',
-    credentials: { email: 'admin123@gmail.com', pass: 'admin@123' },
+    credentials: { email: 'app@schoolerp.com', pass: 'admin@123' },
     command: 'cd app && flutter run'
   }
 };
@@ -88,9 +81,10 @@ export default function PortalViewer() {
   const [isSwitchOpen, setIsSwitchOpen] = useState(false);
   const [copied, setCopied] = useState(false);
 
-  const portal = portalConfig[portalId] || portalConfig['superadmin'];
+  const portal = portalConfig[portalId] || portalConfig['teacher'];
   const Icon = portal.icon;
-  const targetUrl = portal.port ? `http://localhost:${portal.port}` : null;
+  const isProduction = typeof window !== 'undefined' && !['localhost', '127.0.0.1'].includes(window.location.hostname);
+  const targetUrl = portal.port ? (isProduction && portal.prodUrl ? portal.prodUrl : `http://localhost:${portal.port}`) : null;
 
   const handleCopy = (text) => {
     navigator.clipboard?.writeText(text);

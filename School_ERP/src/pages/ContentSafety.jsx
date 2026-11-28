@@ -181,10 +181,10 @@ export default function ContentSafety() {
           </div>
           <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white flex items-center gap-2.5">
             <ShieldAlert className="w-7 h-7 text-rose-400 inline" />
-            AI Content Safety & Moderation
+            Student Content & Chat Safety Moderation
           </h1>
           <p className="text-xs sm:text-sm text-slate-300 max-w-2xl leading-relaxed">
-            Real-time automated vision scanning on all student homework attachments, profile photos, and classroom chat images for school policy compliance.
+            Real-time automated vision scanning on all student homework attachments, profile photos, and classroom chat images for school campus policy compliance.
           </p>
         </div>
 

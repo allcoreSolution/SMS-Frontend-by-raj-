@@ -50,6 +50,13 @@ import {
 import { getTranslation } from "../../utils/translations";
 import Swal from "sweetalert2";
 
+const getTeacherPortalUrl = () => {
+  if (typeof window !== 'undefined' && !['localhost', '127.0.0.1'].includes(window.location.hostname)) {
+    return import.meta.env.VITE_TEACHER_URL || 'https://sms-frontend-by-raj-teacher.onrender.com';
+  }
+  return 'http://localhost:5177';
+};
+
 const Sidebar = ({ isCollapsed }) => {
   const location = useLocation();
   const navigate = useNavigate();
@@ -374,7 +381,7 @@ const Sidebar = ({ isCollapsed }) => {
       permissions: ['hr', 'hr.staff.manage', 'hr.attendance.manage', 'hr.payroll.manage', 'hr.leaves.manage'],
       children: [
         { name: "HR Dashboard", path: "/hr/dashboard" },
-        { name: "Teacher Portal (:5177)", path: "http://localhost:5177", isExternal: true },
+        { name: "Teacher Portal", path: getTeacherPortalUrl(), isExternal: true },
         { name: "Add New Staff", path: "/hr/staff/new" },
         { name: "Staff Directory", path: "/hr/staff" },
         { name: "Roles & Permissions", path: "/roles-permissions" },
@@ -836,7 +843,7 @@ const Sidebar = ({ isCollapsed }) => {
                                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse flex-shrink-0" />
                                         <span className="truncate font-semibold">{getTranslation(child.name, currentLang)}</span>
                                       </div>
-                                      <span className="text-[10px] text-emerald-300 font-mono font-bold bg-emerald-500/20 px-1 rounded flex-shrink-0">5177 ↗</span>
+                                      <span className="text-[10px] text-emerald-300 font-bold bg-emerald-500/20 px-1.5 py-0.5 rounded flex-shrink-0">Portal ↗</span>
                                     </a>
                                   </li>
                                 );

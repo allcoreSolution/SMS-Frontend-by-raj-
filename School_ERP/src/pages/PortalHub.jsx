@@ -14,7 +14,8 @@ import {
   Database, 
   Sparkles,
   KeyRound,
-  CheckCircle2
+  CheckCircle2,
+  Bus
 } from 'lucide-react';
 
 const portals = [
@@ -34,18 +35,18 @@ const portals = [
     isCurrent: true
   },
   {
-    id: 'superadmin',
-    name: 'Super Admin Dashboard',
-    role: 'Platform Owner / SuperAdmin',
-    badge: 'SaaS Platform Control',
-    badgeColor: 'bg-purple-100 text-purple-700 border-purple-200',
-    icon: Crown,
-    iconBg: 'bg-purple-600 text-white',
-    path: '/portal/superadmin',
-    port: 5179,
-    description: 'Multi-tenant SaaS oversight: Monitor schools, configure subscription plans, billing gateways, and platform settings.',
-    features: ['Multi-School Directory', 'Subscription & SaaS Plans', 'Gateways & WhatsApp DLT', 'Platform Analytics'],
-    credentials: { email: 'admin123@gmail.com', pass: 'admin@123' },
+    id: 'teacher',
+    name: 'Teacher Panel',
+    role: 'Faculty / Class Teacher',
+    badge: 'Academic Faculty',
+    badgeColor: 'bg-teal-100 text-teal-700 border-teal-200',
+    icon: GraduationCap,
+    iconBg: 'bg-teal-600 text-white',
+    path: '/portal/teacher',
+    port: 5177,
+    description: 'Classroom management: Period timetable, student attendance, lesson planning, marks entry, and homework.',
+    features: ['Classroom Attendance', 'Marks & Exam Schedules', 'Homework & Study Material', 'Student Progress Notes'],
+    credentials: { email: 'teacher@schoolerp.com', pass: 'admin@123' },
     isCurrent: false
   },
   {
@@ -64,36 +65,6 @@ const portals = [
     isCurrent: false
   },
   {
-    id: 'branch-admin',
-    name: 'Branch Admin Portal',
-    role: 'Branch General Manager / COO',
-    badge: 'Branch Multi-Campus',
-    badgeColor: 'bg-amber-100 text-amber-700 border-amber-200',
-    icon: GitBranch,
-    iconBg: 'bg-amber-600 text-white',
-    path: '/portal/branch-admin',
-    port: 5174,
-    description: 'Multi-branch operations: Inter-campus resource audits, branch directors directory, centralized billing templates.',
-    features: ['Branch Directory & Stats', 'Cross-Campus Fee Tracking', 'Report Templates Master', 'Central DB Synced'],
-    credentials: { email: 'admin@branch.com', pass: 'admin@123' },
-    isCurrent: false
-  },
-  {
-    id: 'teacher',
-    name: 'Teacher Panel',
-    role: 'Faculty / Class Teacher',
-    badge: 'Academic Faculty',
-    badgeColor: 'bg-teal-100 text-teal-700 border-teal-200',
-    icon: GraduationCap,
-    iconBg: 'bg-teal-600 text-white',
-    path: '/portal/teacher',
-    port: 5177,
-    description: 'Classroom management: Period timetable, student attendance, lesson planning, marks entry, and homework.',
-    features: ['Classroom Attendance', 'Marks & Exam Schedules', 'Homework & Study Material', 'Student Progress Notes'],
-    credentials: { email: 'admin123@gmail.com', pass: 'admin@123' },
-    isCurrent: false
-  },
-  {
     id: 'student',
     name: 'Student & Parents Portal',
     role: 'Students & Guardians',
@@ -105,7 +76,22 @@ const portals = [
     port: 5175,
     description: 'Personal academic portal: Online fee payment, report cards, class timetable, homework submission, and notices.',
     features: ['Fee Payment & Due Receipts', 'Academic Report Cards', 'Notice Board & Calendar', 'Attendance History'],
-    credentials: { email: 'admin123@gmail.com', pass: 'admin@123' },
+    credentials: { email: 'student@schoolerp.com', pass: 'admin@123' },
+    isCurrent: false
+  },
+  {
+    id: 'driver',
+    name: 'Driver & Transport Portal',
+    role: 'Bus Driver / Fleet Incharge',
+    badge: 'Fleet & Logistics',
+    badgeColor: 'bg-amber-100 text-amber-700 border-amber-200',
+    icon: Bus,
+    iconBg: 'bg-amber-600 text-white',
+    path: '/portal/driver',
+    port: 5176,
+    description: 'Vehicle routing, trip logs, student pick & drop attendance, and real-time GPS tracking.',
+    features: ['Live Route Waypoints', 'Student Pick/Drop Roster', 'Vehicle Fuel & Odometer Logs', 'Instant Emergency Alerts'],
+    credentials: { email: 'driver@schoolerp.com', pass: 'admin@123' },
     isCurrent: false
   },
   {
@@ -120,7 +106,7 @@ const portals = [
     port: null,
     description: 'Native Flutter mobile application for students, parents, and teachers with push notifications and live tracking.',
     features: ['Native iOS & Android', 'Push Notifications', 'Offline Caching Support', 'Live Bus Tracking Ready'],
-    credentials: { email: 'admin123@gmail.com', pass: 'admin@123' },
+    credentials: { email: 'app@schoolerp.com', pass: 'admin@123' },
     isCurrent: false
   }
 ];
