@@ -387,19 +387,13 @@ export default function HRAddStaff() {
     try {
       setLoading(true);
 
-      // 1. Create or ensure login identity in auth schema
+      let storedUser = {};
       try {
-        await axiosInstance.post('/auth/register', {
-          username: formData.email.split('@')[0] || formData.email,
-          email: formData.email,
-          password: formData.password || 'Staff@123',
-          roleName: formData.role
-        });
-      } catch (authErr) {
-        console.warn("Auth user notice:", authErr.message);
-      }
+        storedUser = JSON.parse(sessionStorage.getItem('user') || localStorage.getItem('user') || '{}');
+      } catch (_) {}
+      const activeTenant = storedUser?.tenant?._id || storedUser?.tenantId || localStorage.getItem('schoolId') || localStorage.getItem('active_school_id');
 
-      // 2. Prepare Staff Payload using FormData for multipart photo upload
+      // 1. Prepare Staff Payload using FormData for multipart photo upload
       const dataPayload = new FormData();
       Object.keys(formData).forEach(key => {
         if (key === 'reportingManager') {
@@ -417,7 +411,6 @@ export default function HRAddStaff() {
       dataPayload.append('fullName', formData.firstName);
       dataPayload.append('staffId', formData.employeeCode || `STF-${Date.now().toString().slice(-4)}`);
       
-      const activeTenant = localStorage.getItem('schoolId') || localStorage.getItem('active_school_id');
       if (activeTenant && !formData.tenant) {
         dataPayload.append('tenant', activeTenant);
       }
@@ -438,7 +431,22 @@ export default function HRAddStaff() {
           showConfirmButton: false
         });
       } else {
-        await hrService.createStaff(dataPayload);
+        const createdRes = await hrService.createStaff(dataPayload);
+        const createdTenant = createdRes?.data?.tenant || activeTenant;
+
+        // 2. Create login identity in auth schema only after staff creation succeeds
+        try {
+          await axiosInstance.post('/auth/register', {
+            username: formData.email.split('@')[0] || formData.email,
+            email: formData.email,
+            password: formData.password || 'Staff@123',
+            roleName: formData.role,
+            ...(createdTenant ? { tenant: createdTenant } : {})
+          });
+        } catch (authErr) {
+          console.warn("Auth user notice:", authErr.message);
+        }
+
         Swal.fire({
           icon: 'success',
           title: 'Staff Created!',

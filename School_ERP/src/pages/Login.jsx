@@ -125,14 +125,29 @@ const Login = () => {
         sessionStorage.setItem('user', JSON.stringify(res.data.data));
         localStorage.setItem('token', res.data.data.token);
         localStorage.setItem('user', JSON.stringify(res.data.data));
-        if (res.data.data.tenant?._id) {
-          localStorage.setItem('schoolId', res.data.data.tenant._id);
+
+        let resolvedSchoolId = res.data.data.tenant?._id || res.data.data.tenantId || null;
+        let resolvedSchoolName = res.data.data.tenant?.schoolName || res.data.data.schoolName || null;
+
+        if (!resolvedSchoolId) {
+          try {
+            const tenantListRes = await axiosInstance.get('/tenants/list');
+            const activeTenant = Array.isArray(tenantListRes.data?.data)
+              ? tenantListRes.data.data.find(t => t.status === 'Active') || tenantListRes.data.data[0]
+              : null;
+            if (activeTenant?._id) {
+              resolvedSchoolId = activeTenant._id;
+              resolvedSchoolName = resolvedSchoolName || activeTenant.schoolName;
+            }
+          } catch (_) {}
         }
-        if (res.data.data.tenant?.schoolName) {
-          localStorage.setItem('schoolName', res.data.data.tenant.schoolName);
+
+        if (resolvedSchoolId) {
+          localStorage.setItem('schoolId', resolvedSchoolId);
         } else {
-          localStorage.setItem('schoolName', 'ALL CORE SOLUTION');
+          localStorage.removeItem('schoolId');
         }
+        localStorage.setItem('schoolName', resolvedSchoolName || 'ALL CORE SOLUTION');
 
         Swal.fire({
           icon: 'success',
