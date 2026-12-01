@@ -36,8 +36,8 @@ export default function StaffDashboard() {
   const navigate = useNavigate();
   const { t } = useLanguage();
 
-  // Retrieve logged in staff profile
-  const [staffUser] = useState(() => {
+  // Retrieve logged in staff profile & auto-sync when permissions update
+  const [staffUser, setStaffUser] = useState(() => {
     try {
       const stored = localStorage.getItem('user');
       if (stored) {
@@ -54,6 +54,21 @@ export default function StaffDashboard() {
       staffId: ''
     };
   });
+
+  useEffect(() => {
+    const refreshUser = () => {
+      try {
+        const stored = localStorage.getItem('user');
+        if (stored) setStaffUser(JSON.parse(stored));
+      } catch (_) {}
+    };
+    window.addEventListener('user_profile_updated', refreshUser);
+    window.addEventListener('storage', refreshUser);
+    return () => {
+      window.removeEventListener('user_profile_updated', refreshUser);
+      window.removeEventListener('storage', refreshUser);
+    };
+  }, []);
 
   const staffName = staffUser.fullName || staffUser.name || 'Staff Member';
   const staffDesignation = staffUser.designation || 'Staff Faculty';
@@ -191,6 +206,28 @@ export default function StaffDashboard() {
       iconBg: 'bg-indigo-100',
       path: '/lead-dashboard',
       badge: 'Allowed'
+    },
+    hasStaffPerm(['hr.staff.manage', 'hr.attendance.manage', 'hr.payroll.manage', 'hr.leaves.manage', 'hr']) && {
+      title: 'HR & Staff Management (School ERP)',
+      desc: 'Access Staff Directory, Attendance, Payroll & Leave Approvals in Admin ERP',
+      icon: ShieldCheck,
+      color: 'text-violet-600 bg-violet-50 hover:border-violet-300',
+      iconBg: 'bg-violet-100',
+      externalUrl: (typeof window !== 'undefined' && !['localhost', '127.0.0.1'].includes(window.location.hostname)
+        ? 'https://sms-frontend-by-raj-school-erp.onrender.com/hr/dashboard'
+        : 'http://localhost:5176/hr/dashboard'),
+      badge: 'HR Permitted'
+    },
+    hasStaffPerm(['fees.collect.manage', 'fees.due.view', 'fees.structure.manage', 'fees', 'accounts.income.manage', 'accounts']) && {
+      title: 'Fees & Accounts Desk',
+      desc: 'Collect fees, manage ledgers & daybook via Accountant Desk',
+      icon: DollarSign,
+      color: 'text-emerald-600 bg-emerald-50 hover:border-emerald-300',
+      iconBg: 'bg-emerald-100',
+      externalUrl: (typeof window !== 'undefined' && !['localhost', '127.0.0.1'].includes(window.location.hostname)
+        ? 'https://sms-frontend-by-raj-accountant.onrender.com/accounts/dashboard'
+        : 'http://localhost:5178/accounts/dashboard'),
+      badge: 'Finance Permitted'
     }
   ].filter(Boolean);
 
@@ -473,7 +510,13 @@ export default function StaffDashboard() {
               return (
                 <div
                   key={idx}
-                  onClick={() => navigate(srv.path)}
+                  onClick={() => {
+                    if (srv.externalUrl) {
+                      window.open(srv.externalUrl, '_blank', 'noopener,noreferrer');
+                    } else if (srv.path) {
+                      navigate(srv.path);
+                    }
+                  }}
                   className={`p-2.5 sm:p-3 rounded-xl border border-orange-200/60 bg-white hover:border-[#ff5c0a] hover:shadow-xs transition-all cursor-pointer group flex flex-col justify-between`}
                 >
                   <div>

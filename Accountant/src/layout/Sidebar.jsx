@@ -171,9 +171,9 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
     if (!requiredKeys || requiredKeys.length === 0) return true;
     if (!Array.isArray(requiredKeys)) requiredKeys = [requiredKeys];
 
-    // Baseline accountant access to core financial tools
+    // Baseline accountant access ONLY when no custom role permissions are configured
     const isAccountant = userRoleName.toLowerCase().includes('account') || userRoleName.toLowerCase().includes('finance');
-    if (isAccountant) {
+    if (isAccountant && userPermissions.length === 0) {
       const baseline = ['fees', 'accounts', 'students'];
       if (requiredKeys.some(k => baseline.some(b => k.startsWith(b)))) {
         return true;

@@ -136,8 +136,7 @@ const Sidebar = ({ isCollapsed }) => {
                        userPermissions.includes('all') || 
                        userRoleName.toLowerCase() === 'admin' || 
                        userRoleName.toLowerCase() === 'superadmin' || 
-                       userRoleName.toLowerCase() === 'super admin' ||
-                       userData?.username?.toLowerCase().includes('admin');
+                       userRoleName.toLowerCase() === 'super admin';
 
   const hasPermission = (requiredKeys) => {
     if (isSuperAdmin) return true;

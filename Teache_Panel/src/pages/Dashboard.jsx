@@ -895,7 +895,7 @@ const Dashboard = () => {
   const [role, setRole] = useState(() => {
     try {
       const u = JSON.parse(localStorage.getItem('user') || '{}');
-      return u?.role || 'Teacher';
+      return u?.roleName || u?.role || 'Teacher';
     } catch (_) {
       return 'Teacher';
     }
@@ -905,14 +905,19 @@ const Dashboard = () => {
     const handleStorage = () => {
       try {
         const u = JSON.parse(localStorage.getItem('user') || '{}');
-        setRole(u?.role || 'Teacher');
+        setRole(u?.roleName || u?.role || 'Teacher');
       } catch (_) {}
     };
     window.addEventListener('storage', handleStorage);
-    return () => window.removeEventListener('storage', handleStorage);
+    window.addEventListener('user_profile_updated', handleStorage);
+    return () => {
+      window.removeEventListener('storage', handleStorage);
+      window.removeEventListener('user_profile_updated', handleStorage);
+    };
   }, []);
 
-  if (role === 'Staff') {
+  const isTeacherRole = String(role || '').toLowerCase().includes('teacher') || role === 'Faculty';
+  if (!isTeacherRole) {
     return <StaffDashboard />;
   }
 

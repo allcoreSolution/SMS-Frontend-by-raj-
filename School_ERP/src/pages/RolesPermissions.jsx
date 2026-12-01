@@ -938,6 +938,16 @@ export default function RolesPermissions() {
         });
         try {
           localStorage.setItem('sms_school_roles_cache', JSON.stringify(next));
+          const currentUser = JSON.parse(localStorage.getItem('user') || '{}');
+          const curRoleId = currentUser.roleId || currentUser.role?._id;
+          const curRoleName = typeof currentUser.role === 'object' ? currentUser.role?.name : (currentUser.roleName || currentUser.role);
+          const editedId = activeMatrixRole._id || activeMatrixRole.id;
+          if ((curRoleId && curRoleId === editedId) || (curRoleName && curRoleName.toLowerCase() === activeMatrixRole.name?.toLowerCase())) {
+            const updatedUser = { ...currentUser, permissions: updatedPermsList };
+            localStorage.setItem('user', JSON.stringify(updatedUser));
+            sessionStorage.setItem('user', JSON.stringify(updatedUser));
+            window.dispatchEvent(new Event('user_profile_updated'));
+          }
         } catch (e) {}
         return next;
       });

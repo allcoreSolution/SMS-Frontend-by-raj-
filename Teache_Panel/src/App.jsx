@@ -39,6 +39,7 @@ import { SidebarProvider, useSidebar } from './context/SidebarContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import Login from './pages/Login';
 import MobileBottomNav from './components/MobileBottomNav';
+import axiosInstance from './api/axios';
 
 const Layout = ({ children }) => {
   const { currentTheme } = useTheme();
@@ -51,6 +52,28 @@ const Layout = ({ children }) => {
       closeSidebar();
     }
   }, [location.pathname]);
+
+  // Sync latest role & permissions from backend on mount / window focus
+  React.useEffect(() => {
+    const syncPermissions = async () => {
+      try {
+        const token = sessionStorage.getItem('token') || localStorage.getItem('token');
+        if (!token || token.startsWith('demo_') || token.startsWith('demo-') || token.startsWith('offline')) return;
+        const res = await axiosInstance.get('/auth/me');
+        if (res.data?.success && res.data.data) {
+          const fresh = res.data.data;
+          const prev = JSON.parse(sessionStorage.getItem('user') || localStorage.getItem('user') || '{}');
+          const merged = { ...prev, ...fresh };
+          localStorage.setItem('user', JSON.stringify(merged));
+          sessionStorage.setItem('user', JSON.stringify(merged));
+          window.dispatchEvent(new Event('user_profile_updated'));
+        }
+      } catch (_) {}
+    };
+    syncPermissions();
+    window.addEventListener('focus', syncPermissions);
+    return () => window.removeEventListener('focus', syncPermissions);
+  }, []);
   
   return (
     <div className={`flex w-screen h-screen overflow-hidden relative ${currentTheme}`}>

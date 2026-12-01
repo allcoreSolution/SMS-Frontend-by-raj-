@@ -288,9 +288,9 @@ const Sidebar = () => {
 
     if (hasExplicitPerm) return true;
 
-    // Default Teacher fallback privileges
-    const isTeacher = userRole.toLowerCase().includes('teacher') || userRole === 'Faculty';
-    if (isTeacher) {
+    // Default Teacher fallback privileges ONLY when custom permissions haven't been configured
+    const isTeacher = String(userRoleName || '').toLowerCase().includes('teacher') || userRoleName === 'Faculty';
+    if (isTeacher && userPermissions.length === 0) {
       const teacherDefaults = [
         'academics', 'students', 'exams', 'online_exams', 'ptm', 
         'lesson_plan', 'classwork', 'assignments', 'timetable', 'attendance'
@@ -543,7 +543,7 @@ const Sidebar = () => {
               <li><NavLink to="/" className={navLinkClass}><LayoutDashboard className="w-[18px] h-[18px]" /> {t('dashboard', 'Dashboard')}</NavLink></li>
               <li><NavLink to="/my-profile" className={navLinkClass}><User className="w-[18px] h-[18px] text-red-400" /> {t('myProfile', 'My Profile')}</NavLink></li>
               <li><NavLink to="/loans" className={navLinkClass}><DollarSign className="w-[18px] h-[18px] text-purple-400" /> {t('loans', 'My Loans & Advances')}</NavLink></li>
-              {(hasAccess(['academics.timetable.manage', 'academics.live_classes', 'online_exams.manage', 'academics']) || userRole !== 'Staff') && (
+              {hasAccess(['academics.timetable.manage', 'academics.live_classes', 'online_exams.manage', 'academics']) && (
                 <li><LiveClassesMenu t={t} isOpen={openSubmenu === 'Live Classes' || !!search.trim()} onToggle={() => toggleSubmenu('Live Classes')} /></li>
               )}
               <li><NavLink to="/complaints" className={navLinkClass}><AlertCircle className="w-[18px] h-[18px] text-orange-400" /> {t('complaints', 'Complaints')}</NavLink></li>
@@ -555,15 +555,15 @@ const Sidebar = () => {
         </div>
         
         {/* STUDENTS */}
-        {(hasAccess(['students.list.view', 'students.attendance.manage', 'students.admission.create', 'students']) || userRole !== 'Staff') && (
+        {hasAccess(['students.list.view', 'students.attendance.manage', 'students.admission.create', 'students']) && (
           <div className="mb-2">
             {renderSectionHeader('STUDENTS', t('students', 'Students'))}
             <div className={`grid transition-all duration-300 ease-in-out ${isSectionOpen('STUDENTS') ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0 overflow-hidden'}`}>
               <ul className="overflow-hidden space-y-1 pt-0.5">
-                {(hasAccess(['students.list.view', 'students.admission.create', 'students']) || userRole !== 'Staff') && (
+                {hasAccess(['students.list.view', 'students.admission.create', 'students']) && (
                   <li><NavLink to="/students" className={navLinkClass}><Users className="w-[18px] h-[18px] text-teal-400" /> {t('studentList', 'Student List')}</NavLink></li>
                 )}
-                {(hasAccess(['students.attendance.manage', 'students']) || userRole !== 'Staff') && (
+                {hasAccess(['students.attendance.manage', 'students']) && (
                   <li><NavLink to="/student-attendance" className={navLinkClass}><CheckCircle className="w-[18px] h-[18px] text-amber-400" /> {t('studentAttendance', 'Student Attendance')}</NavLink></li>
                 )}
               </ul>
@@ -572,7 +572,7 @@ const Sidebar = () => {
         )}
 
         {/* ONLINE EXAMS */}
-        {(hasAccess(['online_exams.manage', 'online_exams.questions.manage', 'online_exams.results.manage', 'online_exams', 'exams']) || userRole !== 'Staff') && (
+        {hasAccess(['online_exams.manage', 'online_exams.questions.manage', 'online_exams.results.manage', 'online_exams', 'exams']) && (
           <div className="mb-2">
             {renderSectionHeader('ONLINE EXAMS', t('onlineExams', 'Online Exams'))}
             <div className={`grid transition-all duration-300 ease-in-out ${isSectionOpen('ONLINE EXAMS') ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0 overflow-hidden'}`}>
@@ -585,7 +585,7 @@ const Sidebar = () => {
         )}
 
         {/* EXAMS */}
-        {(hasAccess(['exams.datesheet.manage', 'exams.admit_cards.manage', 'exams.marks.entry', 'exams.report_cards.manage', 'exams']) || userRole !== 'Staff') && (
+        {hasAccess(['exams.datesheet.manage', 'exams.admit_cards.manage', 'exams.marks.entry', 'exams.report_cards.manage', 'exams']) && (
           <div className="mb-2">
             {renderSectionHeader('EXAMS', t('exams', 'Exams'))}
             <div className={`grid transition-all duration-300 ease-in-out ${isSectionOpen('EXAMS') ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0 overflow-hidden'}`}>
@@ -601,7 +601,7 @@ const Sidebar = () => {
         )}
 
         {/* STUDY MANAGEMENT */}
-        {(hasAccess(['academics.homework', 'academics.study_material', 'academics.subjects.manage', 'lesson_plan.submit', 'academics']) || userRole !== 'Staff') && (
+        {hasAccess(['academics.homework', 'academics.study_material', 'academics.subjects.manage', 'lesson_plan.submit', 'academics']) && (
           <div className="mb-2">
             {renderSectionHeader('STUDY MANAGEMENT', t('studyManagement', 'Study Management'))}
             <div className={`grid transition-all duration-300 ease-in-out ${isSectionOpen('STUDY MANAGEMENT') ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0 overflow-hidden'}`}>
@@ -631,16 +631,16 @@ const Sidebar = () => {
                   <span className="flex-1">{t('appsCenter', 'Apps Center')}</span>
                 </NavLink>
               </li>
-              {(hasAccess(['ptm.remarks.manage', 'ptm', 'academics']) || userRole !== 'Staff') && (
+              {hasAccess(['ptm.remarks.manage', 'ptm', 'academics']) && (
                 <PTMMenu t={t} isOpen={openSubmenu === 'PTM Meetings' || !!search.trim()} onToggle={() => toggleSubmenu('PTM Meetings')} />
               )}
-              {(hasAccess(['lesson_plan.submit', 'academics.timetable.manage', 'academics']) || userRole !== 'Staff') && (
+              {hasAccess(['lesson_plan.submit', 'academics.timetable.manage', 'academics']) && (
                 <LessonPlannerMenu t={t} isOpen={openSubmenu === 'Lesson Planner' || !!search.trim()} onToggle={() => toggleSubmenu('Lesson Planner')} />
               )}
-              {(hasAccess(['exams', 'exams.marks.entry']) || userRole !== 'Staff') && (
+              {hasAccess(['exams', 'exams.marks.entry']) && (
                 <OSMMenu t={t} isOpen={openSubmenu === 'OSM Module' || !!search.trim()} onToggle={() => toggleSubmenu('OSM Module')} />
               )}
-              {(hasAccess(['cbc.assessments.manage', 'cbc', 'exams']) || userRole !== 'Staff') && (
+              {hasAccess(['cbc.assessments.manage', 'cbc', 'exams']) && (
                 <AssessmentMenu t={t} isOpen={openSubmenu === 'Assessment' || !!search.trim()} onToggle={() => toggleSubmenu('Assessment')} />
               )}
               {hasAccess(['leads.pipeline.manage', 'front_office.enquiries.manage', 'leads']) && (
@@ -657,7 +657,7 @@ const Sidebar = () => {
           <div className={`grid transition-all duration-300 ease-in-out ${!!search.trim() || openSection === 'COMMUNICATION' ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0 overflow-hidden'}`}>
             <ul className="overflow-hidden space-y-1 pt-0.5">
               <li><NavLink to="/messages" className={navLinkClass}><MessageCircle className="w-[18px] h-[18px] text-purple-400" /> {t('messages', 'Messages')}</NavLink></li>
-              {(hasAccess(['cbc.reports.view', 'cbc', 'exams.report_cards.manage', 'exams']) || userRole !== 'Staff') && (
+              {hasAccess(['cbc.reports.view', 'cbc', 'exams.report_cards.manage', 'exams']) && (
                 <HolisticProgressMenu t={t} isOpen={openSubmenu === 'Holistic Progress Card' || !!search.trim()} onToggle={() => toggleSubmenu('Holistic Progress Card')} />
               )}
             </ul>
