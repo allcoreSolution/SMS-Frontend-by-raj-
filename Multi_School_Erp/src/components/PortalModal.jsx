@@ -180,7 +180,7 @@ export default function PortalModal() {
                 </span>
               </div>
               <div className="text-[11px] text-slate-400 font-medium hidden sm:block">
-                All 8 Connected Portals &amp; Mobile APKs Running Live
+                All 6 Role-Based Portals &amp; 3 Mobile APKs Running Live
               </div>
             </div>
           </div>
@@ -188,7 +188,7 @@ export default function PortalModal() {
           <div className="flex items-center gap-2.5">
             <span className="hidden md:inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-400 bg-emerald-950/60 border border-emerald-800/60 px-2.5 py-1 rounded-full">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              <span>8 Portals Online</span>
+              <span>6 Portals Online</span>
             </span>
             <button 
               onClick={closeModal}
@@ -212,7 +212,7 @@ export default function PortalModal() {
               }`}
             >
               <School className="w-3.5 h-3.5" />
-              <span>All 8 Dedicated Panels &amp; Apps (Live)</span>
+              <span>All 6 Dedicated Panels &amp; Apps (Live)</span>
             </button>
 
             <button
@@ -296,108 +296,10 @@ export default function PortalModal() {
                 </div>
               </div>
 
-              {/* Grid of All Dedicated Portals */}
+              {/* Grid of Dedicated Role-Based Portals */}
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
-                
-                {/* 1. Teacher & Staff Panel (Teache_Panel) */}
-                <div className="bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 shadow-xs hover:shadow-xl hover:border-amber-400 hover:-translate-y-0.5 transition-all duration-300 flex flex-col justify-between group">
-                  <div>
-                    <div className="flex items-center justify-between mb-2.5">
-                      <div className="w-11 h-11 rounded-xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-xl shadow-xs group-hover:scale-105 group-hover:bg-indigo-100 transition-all">
-                        👩‍🏫
-                      </div>
-                      <span className="text-[9.5px] font-black bg-indigo-50 text-indigo-700 border border-indigo-200 px-2.5 py-0.5 rounded-full uppercase tracking-wider">
-                        Teacher &amp; Staff
-                      </span>
-                    </div>
-                    <h4 className="font-black text-slate-900 text-base mb-1 group-hover:text-amber-600 transition-colors">Teacher &amp; Staff Panel</h4>
-                    <p className="text-slate-500 text-xs font-medium leading-relaxed mb-3">
-                      Dedicated portal for teachers and educators. Mark attendance, manage online/offline exams, enter marks, apply teacher leave, and lesson planning.
-                    </p>
-                    <div className="text-[11px] bg-slate-50 border border-slate-100 p-2.5 rounded-xl font-mono text-slate-600 mb-3 space-y-0.5">
-                      <div>Project: <span className="font-bold text-indigo-900">Teache_Panel</span></div>
-                      <div>User: <span className="font-bold text-slate-900">admin123@gmail.com</span></div>
-                      <div>Pass: <span className="font-bold text-slate-900">admin@123</span></div>
-                    </div>
-                  </div>
-                  <div className="space-y-1.5">
-                    <a 
-                      href="/apk/Teacher.apk" 
-                      download="Teacher.apk"
-                      className="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2 rounded-xl text-center text-xs font-black uppercase tracking-wider transition-colors flex items-center justify-center gap-1.5 shadow-xs"
-                    >
-                      <Download className="w-3.5 h-3.5 text-white" />
-                      <span>Download Teacher APK ⬇</span>
-                    </a>
-                    <a 
-                      href={PORTAL_URLS.teacher} 
-                      target="_blank" 
-                      rel="noreferrer"
-                      className="w-full bg-slate-900 hover:bg-amber-400 text-white hover:text-slate-950 py-2 rounded-xl text-center text-xs font-black uppercase tracking-wider transition-colors flex items-center justify-center gap-1 shadow-xs"
-                    >
-                      <span>Launch Teacher Web Panel</span>
-                      <ExternalLink className="w-3.5 h-3.5" />
-                    </a>
-                    <div className="flex gap-1.5 text-[10px] font-bold pt-0.5">
-                      <a href={`${PORTAL_URLS.teacher}/student-attendance`} target="_blank" rel="noreferrer" className="flex-1 bg-slate-100 hover:bg-amber-100 text-slate-700 hover:text-amber-900 py-1 rounded-lg text-center transition-colors">
-                        Attendance ↗
-                      </a>
-                      <a href={`${PORTAL_URLS.teacher}/enter-marks`} target="_blank" rel="noreferrer" className="flex-1 bg-slate-100 hover:bg-amber-100 text-slate-700 hover:text-amber-900 py-1 rounded-lg text-center transition-colors">
-                        Marks ↗
-                      </a>
-                      <a href={`${PORTAL_URLS.teacher}/leave`} target="_blank" rel="noreferrer" className="flex-1 bg-slate-100 hover:bg-amber-100 text-slate-700 hover:text-amber-900 py-1 rounded-lg text-center transition-colors">
-                        Leave ↗
-                      </a>
-                    </div>
-                  </div>
-                </div>
 
-                {/* 2. Accountant & Fee Collection Panel */}
-                <div className="bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 shadow-xs hover:shadow-xl hover:border-amber-400 hover:-translate-y-0.5 transition-all duration-300 flex flex-col justify-between group">
-                  <div>
-                    <div className="flex items-center justify-between mb-2.5">
-                      <div className="w-11 h-11 rounded-xl bg-teal-50 border border-teal-100 flex items-center justify-center text-xl shadow-xs group-hover:scale-105 group-hover:bg-teal-100 transition-all">
-                        💰
-                      </div>
-                      <span className="text-[9.5px] font-black bg-teal-50 text-teal-700 border border-teal-200 px-2.5 py-0.5 rounded-full uppercase tracking-wider">
-                        Finance Desk
-                      </span>
-                    </div>
-                    <h4 className="font-black text-slate-900 text-base mb-1 group-hover:text-amber-600 transition-colors">Accountant &amp; Fee Desk</h4>
-                    <p className="text-slate-500 text-xs font-medium leading-relaxed mb-3">
-                      Specialized finance web portal for live fee collection, search due fees, fee groups, income/expense vouchers, day book ledgers, and accounts dashboard.
-                    </p>
-                    <div className="text-[11px] bg-slate-50 border border-slate-100 p-2.5 rounded-xl font-mono text-slate-600 mb-3 space-y-0.5">
-                      <div>Project: <span className="font-bold text-teal-900">Accountant Panel</span></div>
-                      <div>User: <span className="font-bold text-slate-900">accountant@allcoresolution.com</span></div>
-                      <div>Pass: <span className="font-bold text-slate-900">admin@123</span></div>
-                    </div>
-                  </div>
-                  <div className="space-y-1.5">
-                    <a 
-                      href={PORTAL_URLS.accountant} 
-                      target="_blank" 
-                      rel="noreferrer"
-                      className="w-full bg-slate-900 hover:bg-amber-400 text-white hover:text-slate-950 py-2 rounded-xl text-center text-xs font-black uppercase tracking-wider transition-colors flex items-center justify-center gap-1.5 shadow-xs"
-                    >
-                      <span>Launch Accountant Panel</span>
-                      <ExternalLink className="w-3.5 h-3.5" />
-                    </a>
-                    <div className="flex gap-1.5 text-[10px] font-bold pt-0.5">
-                      <a href={`${PORTAL_URLS.accountant}/accounts/dashboard`} target="_blank" rel="noreferrer" className="flex-1 bg-slate-100 hover:bg-amber-100 text-slate-700 hover:text-amber-900 py-1 rounded-lg text-center transition-colors">
-                        Dashboard ↗
-                      </a>
-                      <a href={`${PORTAL_URLS.accountant}/collect-fees`} target="_blank" rel="noreferrer" className="flex-1 bg-slate-100 hover:bg-amber-100 text-slate-700 hover:text-amber-900 py-1 rounded-lg text-center transition-colors">
-                        Collect Fees ↗
-                      </a>
-                      <a href={`${PORTAL_URLS.accountant}/search-due-fees`} target="_blank" rel="noreferrer" className="flex-1 bg-slate-100 hover:bg-amber-100 text-slate-700 hover:text-amber-900 py-1 rounded-lg text-center transition-colors">
-                        Due Fees ↗
-                      </a>
-                    </div>
-                  </div>
-                </div>
-
-                {/* 3. Main School Admin ERP */}
+                {/* 1. Main School Admin ERP */}
                 <div className="bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 shadow-xs hover:shadow-xl hover:border-amber-400 hover:-translate-y-0.5 transition-all duration-300 flex flex-col justify-between group">
                   <div>
                     <div className="flex items-center justify-between mb-2.5">
@@ -405,7 +307,7 @@ export default function PortalModal() {
                         🏫
                       </div>
                       <span className="text-[9.5px] font-black bg-blue-50 text-blue-700 border border-blue-200 px-2.5 py-0.5 rounded-full uppercase tracking-wider">
-                        Institutional Core
+                        School Admin
                       </span>
                     </div>
                     <h4 className="font-black text-slate-900 text-base mb-1 group-hover:text-amber-600 transition-colors">School Admin ERP</h4>
@@ -442,52 +344,7 @@ export default function PortalModal() {
                   </div>
                 </div>
 
-                {/* 4. SuperAdmin Platform */}
-                <div className="bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 shadow-xs hover:shadow-xl hover:border-amber-400 hover:-translate-y-0.5 transition-all duration-300 flex flex-col justify-between group">
-                  <div>
-                    <div className="flex items-center justify-between mb-2.5">
-                      <div className="w-11 h-11 rounded-xl bg-purple-50 border border-purple-100 flex items-center justify-center text-xl shadow-xs group-hover:scale-105 group-hover:bg-purple-100 transition-all">
-                        👑
-                      </div>
-                      <span className="text-[9.5px] font-black bg-purple-50 text-purple-700 border border-purple-200 px-2.5 py-0.5 rounded-full uppercase tracking-wider">
-                        SaaS Control
-                      </span>
-                    </div>
-                    <h4 className="font-black text-slate-900 text-base mb-1 group-hover:text-amber-600 transition-colors">SuperAdmin SaaS Platform</h4>
-                    <p className="text-slate-500 text-xs font-medium leading-relaxed mb-3">
-                      Global SaaS control platform. Onboard unlimited schools, configure subscription plans, billing gateways, SMS/WhatsApp APIs, and server infrastructure.
-                    </p>
-                    <div className="text-[11px] bg-slate-50 border border-slate-100 p-2.5 rounded-xl font-mono text-slate-600 mb-3 space-y-0.5">
-                      <div>Project: <span className="font-bold text-purple-900">SuperAdmin</span></div>
-                      <div>Role: <span className="font-bold text-slate-900">Platform Owner</span></div>
-                      <div>Modules: <span className="text-purple-700 font-bold">Global Tenant Billing</span></div>
-                    </div>
-                  </div>
-                  <div className="space-y-1.5">
-                    <a 
-                      href={PORTAL_URLS.superAdmin} 
-                      target="_blank" 
-                      rel="noreferrer"
-                      className="w-full bg-slate-900 hover:bg-amber-400 text-white hover:text-slate-950 py-2 rounded-xl text-center text-xs font-black uppercase tracking-wider transition-colors flex items-center justify-center gap-1.5 shadow-xs"
-                    >
-                      <span>Launch SuperAdmin Platform</span>
-                      <ExternalLink className="w-3.5 h-3.5" />
-                    </a>
-                    <div className="flex gap-1.5 text-[10px] font-bold pt-0.5">
-                      <a href={`${PORTAL_URLS.superAdmin}/schools`} target="_blank" rel="noreferrer" className="flex-1 bg-slate-100 hover:bg-amber-100 text-slate-700 hover:text-amber-900 py-1 rounded-lg text-center transition-colors">
-                        Schools ↗
-                      </a>
-                      <a href={`${PORTAL_URLS.superAdmin}/plans`} target="_blank" rel="noreferrer" className="flex-1 bg-slate-100 hover:bg-amber-100 text-slate-700 hover:text-amber-900 py-1 rounded-lg text-center transition-colors">
-                        SaaS Plans ↗
-                      </a>
-                      <a href={`${PORTAL_URLS.superAdmin}/server`} target="_blank" rel="noreferrer" className="flex-1 bg-slate-100 hover:bg-amber-100 text-slate-700 hover:text-amber-900 py-1 rounded-lg text-center transition-colors">
-                        Server ↗
-                      </a>
-                    </div>
-                  </div>
-                </div>
-
-                {/* 5. Branch Admin Network */}
+                {/* 2. Branch Admin Network */}
                 <div className="bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 shadow-xs hover:shadow-xl hover:border-amber-400 hover:-translate-y-0.5 transition-all duration-300 flex flex-col justify-between group">
                   <div>
                     <div className="flex items-center justify-between mb-2.5">
@@ -495,7 +352,7 @@ export default function PortalModal() {
                         🏛️
                       </div>
                       <span className="text-[9.5px] font-black bg-amber-50 text-amber-800 border border-amber-200 px-2.5 py-0.5 rounded-full uppercase tracking-wider">
-                        Multi-Branch
+                        Branch Admin
                       </span>
                     </div>
                     <h4 className="font-black text-slate-900 text-base mb-1 group-hover:text-amber-600 transition-colors">Branch Admin Network</h4>
@@ -532,7 +389,105 @@ export default function PortalModal() {
                   </div>
                 </div>
 
-                {/* 6. Student & Parent Mobile App & Portal */}
+                {/* 3. Accountant & Fee Collection Panel */}
+                <div className="bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 shadow-xs hover:shadow-xl hover:border-amber-400 hover:-translate-y-0.5 transition-all duration-300 flex flex-col justify-between group">
+                  <div>
+                    <div className="flex items-center justify-between mb-2.5">
+                      <div className="w-11 h-11 rounded-xl bg-teal-50 border border-teal-100 flex items-center justify-center text-xl shadow-xs group-hover:scale-105 group-hover:bg-teal-100 transition-all">
+                        💰
+                      </div>
+                      <span className="text-[9.5px] font-black bg-teal-50 text-teal-700 border border-teal-200 px-2.5 py-0.5 rounded-full uppercase tracking-wider">
+                        Accountant
+                      </span>
+                    </div>
+                    <h4 className="font-black text-slate-900 text-base mb-1 group-hover:text-amber-600 transition-colors">Accountant &amp; Fee Desk</h4>
+                    <p className="text-slate-500 text-xs font-medium leading-relaxed mb-3">
+                      Specialized finance web portal for live fee collection, search due fees, fee groups, income/expense vouchers, day book ledgers, and accounts dashboard.
+                    </p>
+                    <div className="text-[11px] bg-slate-50 border border-slate-100 p-2.5 rounded-xl font-mono text-slate-600 mb-3 space-y-0.5">
+                      <div>Project: <span className="font-bold text-teal-900">Accountant Panel</span></div>
+                      <div>User: <span className="font-bold text-slate-900">accountant@allcoresolution.com</span></div>
+                      <div>Pass: <span className="font-bold text-slate-900">admin@123</span></div>
+                    </div>
+                  </div>
+                  <div className="space-y-1.5">
+                    <a 
+                      href={PORTAL_URLS.accountant} 
+                      target="_blank" 
+                      rel="noreferrer"
+                      className="w-full bg-slate-900 hover:bg-amber-400 text-white hover:text-slate-950 py-2 rounded-xl text-center text-xs font-black uppercase tracking-wider transition-colors flex items-center justify-center gap-1.5 shadow-xs"
+                    >
+                      <span>Launch Accountant Panel</span>
+                      <ExternalLink className="w-3.5 h-3.5" />
+                    </a>
+                    <div className="flex gap-1.5 text-[10px] font-bold pt-0.5">
+                      <a href={`${PORTAL_URLS.accountant}/accounts/dashboard`} target="_blank" rel="noreferrer" className="flex-1 bg-slate-100 hover:bg-amber-100 text-slate-700 hover:text-amber-900 py-1 rounded-lg text-center transition-colors">
+                        Dashboard ↗
+                      </a>
+                      <a href={`${PORTAL_URLS.accountant}/collect-fees`} target="_blank" rel="noreferrer" className="flex-1 bg-slate-100 hover:bg-amber-100 text-slate-700 hover:text-amber-900 py-1 rounded-lg text-center transition-colors">
+                        Collect Fees ↗
+                      </a>
+                      <a href={`${PORTAL_URLS.accountant}/search-due-fees`} target="_blank" rel="noreferrer" className="flex-1 bg-slate-100 hover:bg-amber-100 text-slate-700 hover:text-amber-900 py-1 rounded-lg text-center transition-colors">
+                        Due Fees ↗
+                      </a>
+                    </div>
+                  </div>
+                </div>
+
+                {/* 4. Teacher & Staff Panel (Teache_Panel) */}
+                <div className="bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 shadow-xs hover:shadow-xl hover:border-amber-400 hover:-translate-y-0.5 transition-all duration-300 flex flex-col justify-between group">
+                  <div>
+                    <div className="flex items-center justify-between mb-2.5">
+                      <div className="w-11 h-11 rounded-xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-xl shadow-xs group-hover:scale-105 group-hover:bg-indigo-100 transition-all">
+                        👩‍🏫
+                      </div>
+                      <span className="text-[9.5px] font-black bg-indigo-50 text-indigo-700 border border-indigo-200 px-2.5 py-0.5 rounded-full uppercase tracking-wider">
+                        Teacher &amp; Staff
+                      </span>
+                    </div>
+                    <h4 className="font-black text-slate-900 text-base mb-1 group-hover:text-amber-600 transition-colors">Teacher &amp; Staff Panel</h4>
+                    <p className="text-slate-500 text-xs font-medium leading-relaxed mb-3">
+                      Dedicated portal &amp; Android app for teachers and educators. Mark attendance, manage online/offline exams, enter marks, apply teacher leave, and plan lessons.
+                    </p>
+                    <div className="text-[11px] bg-slate-50 border border-slate-100 p-2.5 rounded-xl font-mono text-slate-600 mb-3 space-y-0.5">
+                      <div>Project: <span className="font-bold text-indigo-900">Teache_Panel • Teacher.apk</span></div>
+                      <div>User: <span className="font-bold text-slate-900">admin123@gmail.com</span></div>
+                      <div>Pass: <span className="font-bold text-slate-900">admin@123</span></div>
+                    </div>
+                  </div>
+                  <div className="space-y-1.5">
+                    <a 
+                      href="/apk/Teacher.apk" 
+                      download="Teacher.apk"
+                      className="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2 rounded-xl text-center text-xs font-black uppercase tracking-wider transition-colors flex items-center justify-center gap-1.5 shadow-xs"
+                    >
+                      <Download className="w-3.5 h-3.5 text-white" />
+                      <span>Download Teacher APK ⬇</span>
+                    </a>
+                    <a 
+                      href={PORTAL_URLS.teacher} 
+                      target="_blank" 
+                      rel="noreferrer"
+                      className="w-full bg-slate-900 hover:bg-amber-400 text-white hover:text-slate-950 py-2 rounded-xl text-center text-xs font-black uppercase tracking-wider transition-colors flex items-center justify-center gap-1 shadow-xs"
+                    >
+                      <span>Launch Teacher Web Panel</span>
+                      <ExternalLink className="w-3.5 h-3.5" />
+                    </a>
+                    <div className="flex gap-1.5 text-[10px] font-bold pt-0.5">
+                      <a href={`${PORTAL_URLS.teacher}/student-attendance`} target="_blank" rel="noreferrer" className="flex-1 bg-slate-100 hover:bg-amber-100 text-slate-700 hover:text-amber-900 py-1 rounded-lg text-center transition-colors">
+                        Attendance ↗
+                      </a>
+                      <a href={`${PORTAL_URLS.teacher}/enter-marks`} target="_blank" rel="noreferrer" className="flex-1 bg-slate-100 hover:bg-amber-100 text-slate-700 hover:text-amber-900 py-1 rounded-lg text-center transition-colors">
+                        Marks ↗
+                      </a>
+                      <a href={`${PORTAL_URLS.teacher}/leave`} target="_blank" rel="noreferrer" className="flex-1 bg-slate-100 hover:bg-amber-100 text-slate-700 hover:text-amber-900 py-1 rounded-lg text-center transition-colors">
+                        Leave ↗
+                      </a>
+                    </div>
+                  </div>
+                </div>
+
+                {/* 5. Student & Parent Mobile App & Portal */}
                 <div className="bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 shadow-xs hover:shadow-xl hover:border-amber-400 hover:-translate-y-0.5 transition-all duration-300 flex flex-col justify-between group">
                   <div>
                     <div className="flex items-center justify-between mb-2.5">
@@ -540,7 +495,7 @@ export default function PortalModal() {
                         👨‍👩‍👦
                       </div>
                       <span className="text-[9.5px] font-black bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 rounded-full uppercase tracking-wider">
-                        App &amp; Portal
+                        Student &amp; Parent
                       </span>
                     </div>
                     <h4 className="font-black text-slate-900 text-base mb-1 group-hover:text-amber-600 transition-colors">Student &amp; Parent App</h4>
@@ -585,35 +540,43 @@ export default function PortalModal() {
                   </div>
                 </div>
 
-                {/* 7. Driver Telematics Panel */}
+                {/* 6. Driver Panel & Android App (Combined Card) */}
                 <div className="bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 shadow-xs hover:shadow-xl hover:border-amber-400 hover:-translate-y-0.5 transition-all duration-300 flex flex-col justify-between group">
                   <div>
                     <div className="flex items-center justify-between mb-2.5">
-                      <div className="w-11 h-11 rounded-xl bg-amber-50 border border-amber-100 flex items-center justify-center text-xl shadow-xs group-hover:scale-105 group-hover:bg-amber-100 transition-all">
+                      <div className="w-11 h-11 rounded-xl bg-sky-50 border border-sky-100 flex items-center justify-center text-xl shadow-xs group-hover:scale-105 group-hover:bg-sky-100 transition-all">
                         🚌
                       </div>
-                      <span className="text-[9.5px] font-black bg-amber-50 text-amber-800 border border-amber-200 px-2.5 py-0.5 rounded-full uppercase tracking-wider">
-                        Fleet Radar
+                      <span className="text-[9.5px] font-black bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-0.5 rounded-full uppercase tracking-wider">
+                        Driver &amp; Fleet
                       </span>
                     </div>
-                    <h4 className="font-black text-slate-900 text-base mb-1 group-hover:text-amber-600 transition-colors">Driver Telematics Panel</h4>
+                    <h4 className="font-black text-slate-900 text-base mb-1 group-hover:text-amber-600 transition-colors">Driver Panel &amp; App</h4>
                     <p className="text-slate-500 text-xs font-medium leading-relaxed mb-3">
-                      Production Driver portal with live GPS telemetry, trip management (Start/End), student pickup/drop-off roster, pre-trip vehicle checklist, and SOS incidents.
+                      Unified Driver web portal &amp; native Android APK with live GPS telemetry, trip Start/End, student boarding roster, vehicle checklist, and one-touch SOS alert.
                     </p>
                     <div className="text-[11px] bg-slate-50 border border-slate-100 p-2.5 rounded-xl font-mono text-slate-600 mb-3 space-y-0.5">
-                      <div>Project: <span className="font-bold text-amber-900">Driver_Panel</span></div>
+                      <div>Project: <span className="font-bold text-sky-900">Driver_Panel • Driver.apk</span></div>
                       <div>Driver: <span className="font-bold text-slate-900">DRV-101 (Ramesh Kumar)</span></div>
                       <div>Secret PIN: <span className="font-bold text-slate-900">1011</span></div>
                     </div>
                   </div>
                   <div className="space-y-1.5">
                     <a 
+                      href="/apk/Driver.apk" 
+                      download="Driver.apk"
+                      className="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2 rounded-xl text-center text-xs font-black uppercase tracking-wider transition-colors flex items-center justify-center gap-1.5 shadow-xs"
+                    >
+                      <Download className="w-3.5 h-3.5 text-white" />
+                      <span>Download Driver APK ⬇</span>
+                    </a>
+                    <a 
                       href={PORTAL_URLS.driver} 
                       target="_blank" 
                       rel="noreferrer"
                       className="w-full bg-slate-900 hover:bg-amber-400 text-white hover:text-slate-950 py-2 rounded-xl text-center text-xs font-black uppercase tracking-wider transition-colors flex items-center justify-center gap-1.5 shadow-xs"
                     >
-                      <span>Launch Driver Panel</span>
+                      <span>Launch Driver Web Panel</span>
                       <ExternalLink className="w-3.5 h-3.5" />
                     </a>
                     <div className="flex gap-1.5 text-[10px] font-bold pt-0.5">
@@ -627,39 +590,6 @@ export default function PortalModal() {
                         Boarding ↗
                       </a>
                     </div>
-                  </div>
-                </div>
-
-                {/* 8. Driver Android Mobile App (Driver.apk) */}
-                <div className="bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 shadow-xs hover:shadow-xl hover:border-amber-400 hover:-translate-y-0.5 transition-all duration-300 flex flex-col justify-between group">
-                  <div>
-                    <div className="flex items-center justify-between mb-2.5">
-                      <div className="w-11 h-11 rounded-xl bg-sky-50 border border-sky-100 flex items-center justify-center text-xl shadow-xs group-hover:scale-105 group-hover:bg-sky-100 transition-all">
-                        📱
-                      </div>
-                      <span className="text-[9.5px] font-black bg-sky-50 text-sky-700 border border-sky-200 px-2.5 py-0.5 rounded-full uppercase tracking-wider">
-                        Android APK
-                      </span>
-                    </div>
-                    <h4 className="font-black text-slate-900 text-base mb-1 group-hover:text-amber-600 transition-colors">Driver Android App</h4>
-                    <p className="text-slate-500 text-xs font-medium leading-relaxed mb-3">
-                      Native Android APK wrapper with hardware GPS geolocation, offline sync fallback, one-touch SOS incident alert, and camera scanner support.
-                    </p>
-                    <div className="text-[11px] bg-slate-50 border border-slate-100 p-2.5 rounded-xl font-mono text-slate-600 mb-3 space-y-0.5">
-                      <div>Package: <span className="font-bold text-sky-900">com.schoolerp.driver</span></div>
-                      <div>App Version: <span className="font-bold text-slate-900">v1.0.0 (Native APK)</span></div>
-                      <div>Binary: <span className="font-bold text-emerald-700">Driver.apk (Signed)</span></div>
-                    </div>
-                  </div>
-                  <div className="space-y-1.5">
-                    <a 
-                      href="/apk/Driver.apk" 
-                      download="Driver.apk"
-                      className="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl text-center text-xs font-black uppercase tracking-wider transition-colors flex items-center justify-center gap-1.5 shadow-xs"
-                    >
-                      <Download className="w-4 h-4 text-white" />
-                      <span>Download Driver APK (Android) ⬇</span>
-                    </a>
                   </div>
                 </div>
 
