@@ -5,6 +5,7 @@ import { clearAllAuthCaches } from '../utils/permissions';
 const Logout = () => {
   useEffect(() => {
     clearAllAuthCaches([
+      'active_school_id',
       'sms_school_roles_cache',
       'sms_school_role_users_cache',
       'school_erp_custom_name',

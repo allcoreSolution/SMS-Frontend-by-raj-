@@ -11,6 +11,7 @@ import { clearAllAuthCaches } from '../utils/permissions';
 
 const clearStaleProfileState = () => {
   clearAllAuthCaches([
+    'active_school_id',
     'school_erp_custom_name',
     'school_erp_user_avatar',
     'superadmin_user_avatar',
@@ -170,8 +171,10 @@ const Login = () => {
 
         if (resolvedSchoolId) {
           localStorage.setItem('schoolId', resolvedSchoolId);
+          localStorage.setItem('active_school_id', resolvedSchoolId);
         } else {
           localStorage.removeItem('schoolId');
+          localStorage.removeItem('active_school_id');
         }
         const finalSchoolName = resolvedSchoolName || 'ALL CORE SOLUTION';
         localStorage.setItem('schoolName', finalSchoolName);

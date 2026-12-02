@@ -58,6 +58,12 @@ export async function syncUserPermissionsFromServer(
     };
 
     const serialized = JSON.stringify(merged);
+    let prevSerialized = null;
+    try { prevSerialized = window.localStorage?.getItem(userKey); } catch { /* ignore */ }
+    if (prevSerialized === serialized) {
+      return existing;
+    }
+
     try { window.localStorage?.setItem(userKey, serialized); } catch { /* ignore */ }
     if (mirrorToSession) {
       try { window.sessionStorage?.setItem(userKey, serialized); } catch { /* ignore */ }

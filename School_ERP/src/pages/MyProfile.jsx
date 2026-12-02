@@ -219,7 +219,7 @@ export default function MyProfile() {
       const saved = localStorage.getItem(docsStorageKey);
       if (saved) return JSON.parse(saved);
     } catch (e) {}
-    return defaultSchoolDocuments;
+    return [];
   });
 
   const [previewDoc, setPreviewDoc] = useState(null);
@@ -741,8 +741,8 @@ export default function MyProfile() {
   // Compute Display Name & Initials
   const fullName = `${profile.firstName} ${profile.lastName}`.trim() || profile.username || 'Administrator';
   const initials = `${(profile.firstName || profile.username || 'A')[0] || ''}${(profile.lastName || '')[0] || ''}`.toUpperCase() || 'AD';
-  const roleName = profile.role || 'SuperAdmin';
-  const schoolName = profile.tenant?.schoolName || 'Central ERP Institute';
+  const roleName = (typeof profile.role === 'object' ? profile.role?.name : profile.role) || profile.roleName || 'Admin';
+  const schoolName = profile.tenant?.schoolName || profile.schoolName || 'Not Assigned';
 
   const notificationOptions = [
     { key: 'systemAlerts', title: 'System Alerts & Upgrades', desc: 'Critical system notices, scheduled maintenance and database updates.' },
@@ -817,7 +817,6 @@ export default function MyProfile() {
 
                 {/* Status Dot */}
                 <span className="absolute top-0.5 right-0.5 flex h-3.5 w-3.5">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                   <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-emerald-500 ring-2 ring-slate-900"></span>
                 </span>
 
@@ -861,18 +860,22 @@ export default function MyProfile() {
 
                 <p className="text-xs text-slate-300 font-medium flex items-center justify-center sm:justify-start gap-2">
                   <Briefcase className="w-3.5 h-3.5 text-indigo-400" />
-                  <span>{profile.designation || 'System Administrator'}</span>
-                  <span className="text-slate-500">•</span>
-                  <span>{profile.department || 'Management / IT'}</span>
+                  <span>{profile.designation || roleName}</span>
+                  {profile.department && (
+                    <>
+                      <span className="text-slate-500">•</span>
+                      <span>{profile.department}</span>
+                    </>
+                  )}
                 </p>
 
                 <div className="text-[11px] text-slate-400 flex flex-wrap items-center justify-center sm:justify-start gap-2.5 pt-0.5">
                   <span className="flex items-center gap-1">
-                    <Mail className="w-3 h-3 text-slate-400" /> {profile.email}
+                    <Mail className="w-3 h-3 text-slate-400" /> {profile.email || '—'}
                   </span>
                   <span className="text-slate-600 hidden sm:inline">|</span>
                   <span className="flex items-center gap-1">
-                    <Phone className="w-3 h-3 text-slate-400" /> {profile.phone || '+91 9876543210'}
+                    <Phone className="w-3 h-3 text-slate-400" /> {profile.phone || 'Not provided'}
                   </span>
                   <span className="text-slate-600 hidden sm:inline">|</span>
                   <span className="flex items-center gap-1">
@@ -1161,7 +1164,7 @@ export default function MyProfile() {
                             value={formData.phone || ''}
                             onChange={handleInputChange}
                             disabled={!isEditing}
-                            placeholder="+91 9876543210"
+                            placeholder="Enter phone number"
                             className={`w-full pl-10 pr-3.5 py-2.5 rounded-xl text-xs font-medium border transition-all outline-none ${
                               isEditing
                                 ? 'bg-white border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 text-slate-900'
@@ -1265,7 +1268,7 @@ export default function MyProfile() {
                             value={formData.city || ''}
                             onChange={handleInputChange}
                             disabled={!isEditing}
-                            placeholder="New Delhi"
+                            placeholder="Enter city"
                             className={`w-full px-3.5 py-2.5 rounded-xl text-xs font-medium border transition-all outline-none ${
                               isEditing
                                 ? 'bg-white border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 text-slate-900'
@@ -1281,7 +1284,7 @@ export default function MyProfile() {
                             value={formData.state || ''}
                             onChange={handleInputChange}
                             disabled={!isEditing}
-                            placeholder="Delhi"
+                            placeholder="Enter state"
                             className={`w-full px-3.5 py-2.5 rounded-xl text-xs font-medium border transition-all outline-none ${
                               isEditing
                                 ? 'bg-white border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 text-slate-900'
@@ -1297,7 +1300,7 @@ export default function MyProfile() {
                             value={formData.postalCode || ''}
                             onChange={handleInputChange}
                             disabled={!isEditing}
-                            placeholder="110001"
+                            placeholder="Enter postal code"
                             className={`w-full px-3.5 py-2.5 rounded-xl text-xs font-medium border transition-all outline-none ${
                               isEditing
                                 ? 'bg-white border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 text-slate-900'
@@ -1478,7 +1481,7 @@ export default function MyProfile() {
                       </div>
                       <div>
                         <p className="text-xs font-bold text-slate-800">Current Active Browser Session</p>
-                        <p className="text-[11px] text-slate-500">Connected to School ERP API • IP: 127.0.0.1</p>
+                        <p className="text-[11px] text-slate-500">Connected to School ERP API • Host: {typeof window !== 'undefined' ? window.location.hostname : 'web'}</p>
                       </div>
                     </div>
                     <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">

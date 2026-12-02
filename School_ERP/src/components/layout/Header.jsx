@@ -103,12 +103,28 @@ const Header = ({ toggleSidebar }) => {
   useEffect(() => {
     const handleProfileUpdate = (e) => {
       try {
+        if (e?.type === 'storage' && e.key && e.key !== 'user' && !e.key.startsWith('school_erp_user_avatar_')) {
+          return;
+        }
+        const detailObj = e?.detail?.user && typeof e.detail.user === 'object'
+          ? e.detail.user
+          : (e?.detail && typeof e.detail === 'object' && ('_id' in e.detail || 'email' in e.detail || 'username' in e.detail || 'avatar' in e.detail || 'firstName' in e.detail) ? e.detail : null);
         const raw = sessionStorage.getItem('user') || localStorage.getItem('user');
-        const u = e?.detail || (raw ? JSON.parse(raw) : {});
+        const parsedRaw = raw ? JSON.parse(raw) : {};
+        const u = detailObj ? { ...parsedRaw, ...detailObj } : parsedRaw;
         const customAvatar = getPersistentAvatar(u);
         u.avatar = customAvatar;
-        setCurrentUserData({ ...u });
-        setImgError(false);
+        setCurrentUserData((prev) => {
+          if (prev && prev.avatar !== customAvatar) {
+            setImgError(false);
+          }
+          try {
+            if (prev && JSON.stringify(prev) === JSON.stringify(u)) {
+              return prev;
+            }
+          } catch (_) {}
+          return { ...u };
+        });
       } catch (err) {}
     };
     window.addEventListener('user_profile_updated', handleProfileUpdate);
@@ -125,6 +141,11 @@ const Header = ({ toggleSidebar }) => {
   const [schools, setSchools] = useState([]);
   const [activeSchool, setActiveSchool] = useState(() => {
     try {
+      const rawUser = sessionStorage.getItem('user') || localStorage.getItem('user');
+      const parsedUser = rawUser ? JSON.parse(rawUser) : null;
+      if (parsedUser?.tenant?.schoolName) {
+        return { _id: parsedUser.tenant._id || parsedUser.tenant, schoolName: parsedUser.tenant.schoolName };
+      }
       const savedName = localStorage.getItem('schoolName');
       const savedId = localStorage.getItem('active_school_id') || localStorage.getItem('schoolId');
       if (savedName && savedName !== 'Greenwood International School') {
@@ -143,18 +164,20 @@ const Header = ({ toggleSidebar }) => {
         const list = Array.isArray(res.data?.data) ? res.data.data : [];
         if (list.length > 0) {
           setSchools(list);
+          const rawUser = sessionStorage.getItem('user') || localStorage.getItem('user');
+          const parsedUser = rawUser ? JSON.parse(rawUser) : currentUserData;
+          const userTenantId = parsedUser?.tenant?._id || parsedUser?.tenant;
           const savedId = localStorage.getItem('active_school_id') || localStorage.getItem('schoolId');
           const savedName = localStorage.getItem('schoolName');
-          
-          let current = list.find(s => s._id === savedId || (savedName && savedName !== 'Greenwood International School' && s.schoolName === savedName));
-          if (!current) {
-            const userTenantId = currentUserData?.tenant?._id || currentUserData?.tenant;
-            if (userTenantId) {
-              current = list.find(s => s._id === userTenantId);
-            }
+
+          let current = userTenantId
+            ? list.find(s => String(s._id) === String(userTenantId))
+            : null;
+          if (!current && !userTenantId) {
+            current = list.find(s => s._id === savedId || (savedName && savedName !== 'Greenwood International School' && s.schoolName === savedName));
           }
-          if (!current) {
-            current = list[0]; // Default to first registered school (RAM INTERNATIONAL SCHOOL)
+          if (!current && !userTenantId) {
+            current = list[0];
           }
 
           if (current) {
