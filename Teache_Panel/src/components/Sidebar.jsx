@@ -253,6 +253,7 @@ const Sidebar = () => {
   };
 
   const userRoleName = getUserRoleName(userData) || 'Teacher';
+  const userRole = (typeof userData?.role === 'string' && userData.role) ? userData.role : userRoleName;
   const userPermissions = normalizePermissions(userData);
 
   useEffect(() => {

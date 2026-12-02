@@ -111,8 +111,45 @@ const Layout = ({ children }) => {
   );
 };
 
+class TeacherErrorBoundary extends React.Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false, error: null };
+  }
+  static getDerivedStateFromError(error) {
+    return { hasError: true, error };
+  }
+  componentDidCatch(error, info) {
+    console.error('Teacher Panel ErrorBoundary:', error, info);
+  }
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-6 text-center">
+          <h2 className="text-xl font-bold text-slate-900 mb-2">Portal Recovering Session</h2>
+          <p className="text-sm text-slate-500 max-w-md mb-5">
+            {this.state.error?.message || 'An unexpected error occurred while loading the portal.'}
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              try { localStorage.clear(); sessionStorage.clear(); } catch (_) {}
+              window.location.href = '/login';
+            }}
+            className="px-5 py-2.5 rounded-xl bg-[#ff5c0a] hover:bg-orange-600 text-white font-bold text-xs uppercase tracking-wider cursor-pointer"
+          >
+            Reset Session & Go to Login
+          </button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 function App() {
   return (
+    <TeacherErrorBoundary>
     <ThemeProvider>
       <LanguageProvider>
         <SidebarProvider>
@@ -204,6 +241,7 @@ function App() {
         </SidebarProvider>
       </LanguageProvider>
     </ThemeProvider>
+    </TeacherErrorBoundary>
   );
 }
 
