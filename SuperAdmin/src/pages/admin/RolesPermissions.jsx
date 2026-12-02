@@ -643,13 +643,9 @@ export default function RolesPermissions() {
     const updatedPermsList = Array.from(selectedPermissions);
 
     try {
-      try {
-        await superAdminService.updateRole(activeMatrixRole._id || activeMatrixRole.id, {
-          permissions: updatedPermsList
-        });
-      } catch (apiErr) {
-        console.warn("API role update error, updating local state & cache:", apiErr);
-      }
+      await superAdminService.updateRole(activeMatrixRole._id || activeMatrixRole.id, {
+        permissions: updatedPermsList
+      });
 
       setRoles(prev => {
         const next = prev.map(r => {
@@ -668,6 +664,11 @@ export default function RolesPermissions() {
         return next;
       });
 
+      try {
+        const { emitPermissionSyncBroadcast } = await import('../../utils/permissions');
+        emitPermissionSyncBroadcast({ scope: 'superadmin', roleId: activeMatrixRole._id || activeMatrixRole.id });
+      } catch (_) {}
+
       Swal.fire({
         icon: "success",
         title: "Matrix Privileges Saved!",
@@ -679,7 +680,7 @@ export default function RolesPermissions() {
       Swal.fire({
         icon: "error",
         title: "Could not save matrix",
-        text: err.message
+        text: err?.response?.data?.message || err.message
       });
     } finally {
       setSavingMatrix(false);
@@ -991,11 +992,7 @@ export default function RolesPermissions() {
     if (!targetRole) return;
 
     try {
-      try {
-        await superAdminService.updateRoleUser(userToChangeRole._id, { roleId: newSelectedRoleId });
-      } catch (e) {
-        console.warn("API role change failed, applying local update:", e);
-      }
+      await superAdminService.updateRoleUser(userToChangeRole._id, { roleId: newSelectedRoleId });
 
       setRoleUsers(prev => {
         const updated = prev.map(u => {
@@ -1011,6 +1008,11 @@ export default function RolesPermissions() {
         try { localStorage.setItem('superadmin_cached_role_users', JSON.stringify(updated)); } catch(e){}
         return updated;
       });
+
+      try {
+        const { emitPermissionSyncBroadcast } = await import('../../utils/permissions');
+        emitPermissionSyncBroadcast({ scope: 'superadmin', userId: userToChangeRole._id, roleId: newSelectedRoleId });
+      } catch (_) {}
 
       setRoles(prev => {
         const updated = prev.map(r => {

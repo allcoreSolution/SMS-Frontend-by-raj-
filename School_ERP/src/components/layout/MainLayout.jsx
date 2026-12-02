@@ -5,6 +5,13 @@ import Sidebar from "./Sidebar";
 import Header from "./Header";
 import TrialBannerAndPaywall from "./TrialBannerAndPaywall";
 import axiosInstance from "../../api/axios";
+import { configurePanelAuthStorage } from "../../utils/permissions";
+import { usePermissionSync } from "../../hooks/usePermissionSync";
+
+configurePanelAuthStorage({
+  userKeys: ['user'],
+  tokenKeys: ['token']
+});
 
 const MainLayout = () => {
   const [isMobileOpen, setIsMobileOpen] = useState(false);
@@ -52,27 +59,15 @@ const MainLayout = () => {
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
-  // Sync latest role & permissions from backend on mount / window focus
-  useEffect(() => {
-    const syncPermissions = async () => {
-      try {
-        const token = sessionStorage.getItem('token') || localStorage.getItem('token');
-        if (!token || token.startsWith('demo') || token.startsWith('offline')) return;
-        const res = await axiosInstance.get('/auth/me');
-        if (res.data?.success && res.data.data) {
-          const fresh = res.data.data;
-          const prev = JSON.parse(sessionStorage.getItem('user') || localStorage.getItem('user') || '{}');
-          const merged = { ...prev, ...fresh };
-          localStorage.setItem('user', JSON.stringify(merged));
-          sessionStorage.setItem('user', JSON.stringify(merged));
-          window.dispatchEvent(new Event('user_profile_updated'));
-        }
-      } catch (_) {}
-    };
-    syncPermissions();
-    window.addEventListener('focus', syncPermissions);
-    return () => window.removeEventListener('focus', syncPermissions);
-  }, []);
+  // Live RBAC & permission sync from backend (/auth/me + BroadcastChannel + focus)
+  usePermissionSync(axiosInstance, {
+    userKey: 'user',
+    tokenKey: 'token',
+    mirrorToSession: true,
+    onUserUpdated: () => {
+      window.dispatchEvent(new Event('user_profile_updated'));
+    }
+  });
 
   return (
     <div className="flex h-screen bg-gray-50 overflow-hidden font-sans">

@@ -23,6 +23,10 @@ import Login from './pages/Login';
 import Swal from 'sweetalert2';
 import branchLocalDb from './api/branchLocalDb';
 import authService from './api/authService';
+import axiosInstance from './api/axios';
+import PermissionGuard from './components/PermissionGuard';
+import { hasAnyPermission } from './utils/permissions';
+import { usePermissionSync } from './hooks/usePermissionSync';
 
 // Error Boundary to prevent any blank screen in the browser
 class ErrorBoundary extends Component {
@@ -77,7 +81,7 @@ class ErrorBoundary extends Component {
   }
 }
 
-const Sidebar = ({ isOpen, isDesktopOpen = true, setOpen, onToggle, onLogout }) => {
+const Sidebar = ({ isOpen, isDesktopOpen = true, setOpen, onToggle, onLogout, currentUser }) => {
   const location = useLocation();
   const [reportsOpen, setReportsOpen] = useState(location.pathname.startsWith('/reports'));
   const [branchesCount, setBranchesCount] = useState(5);
@@ -127,15 +131,23 @@ const Sidebar = ({ isOpen, isDesktopOpen = true, setOpen, onToggle, onLogout }) 
     return () => window.removeEventListener('storage', handleStorage);
   }, [location.pathname]);
 
-  const links = [
+  const allLinks = [
     { name: 'Branch Overview', path: '/', icon: <BarChart2 className="w-4 h-4" /> },
-    { name: 'My Branches', path: '/branches', icon: <Building2 className="w-4 h-4" />, badge: branchesCount },
-    { name: 'Fee Collections', path: '/fee-collections', icon: <CreditCard className="w-4 h-4" /> },
-    { name: 'Income & Expense', path: '/income-expense', icon: <FileText className="w-4 h-4" /> },
-    { name: 'Ready Templates', path: '/templates', icon: <LayoutTemplate className="w-4 h-4" /> },
-    { name: 'Roles & Permissions', path: '/roles-permissions', icon: <ShieldCheck className="w-4 h-4" /> },
+    { name: 'My Branches', path: '/branches', icon: <Building2 className="w-4 h-4" />, badge: branchesCount, perms: ['branches.view', 'branches'] },
+    { name: 'Fee Collections', path: '/fee-collections', icon: <CreditCard className="w-4 h-4" />, perms: ['finances.fees', 'payments', 'fees'] },
+    { name: 'Income & Expense', path: '/income-expense', icon: <FileText className="w-4 h-4" />, perms: ['finances.expense', 'finances', 'accounts'] },
+    { name: 'Ready Templates', path: '/templates', icon: <LayoutTemplate className="w-4 h-4" />, perms: ['templates.view', 'templates'] },
+    { name: 'Roles & Permissions', path: '/roles-permissions', icon: <ShieldCheck className="w-4 h-4" />, perms: ['team.roles.manage', 'roles.manage', 'settings.roles.manage'] },
     { name: 'Admin Profile', path: '/profile', icon: <User className="w-4 h-4" /> },
   ];
+
+  const links = allLinks.filter((l) => !l.perms || hasAnyPermission(currentUser, l.perms));
+
+  const visibleReportLinks = [
+    { name: 'Attendance Trends', path: '/reports/attendance-trends', perms: ['attendance.students.view', 'attendance'] },
+    { name: 'Communications', path: '/reports/communications', perms: ['communications.view', 'communications'] },
+    { name: 'Login Logs', path: '/reports/login-logs', perms: ['branches.view', 'overview.view', 'overview'] }
+  ].filter((l) => !l.perms || hasAnyPermission(currentUser, l.perms));
 
   return (
     <div className={`fixed inset-y-0 left-0 bg-[#070d1e] w-[250px] text-gray-300 flex flex-col z-50 transform transition-transform duration-300 ease-in-out ${isOpen ? 'translate-x-0' : '-translate-x-full'} ${isDesktopOpen ? 'md:translate-x-0' : 'md:-translate-x-full'} shadow-[4px_0_24px_rgba(0,0,0,0.25)] border-r border-slate-800/80`}>
@@ -219,6 +231,7 @@ const Sidebar = ({ isOpen, isDesktopOpen = true, setOpen, onToggle, onLogout }) 
         })}
 
         {/* Reports Expandable Submenu */}
+        {visibleReportLinks.length > 0 && (
         <div className="mt-2">
           <button 
             onClick={() => setReportsOpen(!reportsOpen)}
@@ -239,11 +252,7 @@ const Sidebar = ({ isOpen, isDesktopOpen = true, setOpen, onToggle, onLogout }) 
           
           {reportsOpen && (
             <div className="bg-[#050a17]/90 py-1.5 my-1 mx-2.5 rounded-xl flex flex-col font-medium border border-slate-800/60">
-              {[
-                { name: 'Attendance Trends', path: '/reports/attendance-trends' },
-                { name: 'Communications', path: '/reports/communications' },
-                { name: 'Login Logs', path: '/reports/login-logs' }
-              ].map((link, idx) => {
+              {visibleReportLinks.map((link, idx) => {
                 const isSubActive = location.pathname === link.path;
                 return (
                   <Link 
@@ -264,6 +273,7 @@ const Sidebar = ({ isOpen, isDesktopOpen = true, setOpen, onToggle, onLogout }) 
             </div>
           )}
         </div>
+        )}
 
         <div className="px-5 mt-6 mb-2 text-[10.5px] uppercase tracking-wider text-slate-500 font-bold">
           Account Actions
@@ -611,6 +621,14 @@ const App = () => {
   const [isAuthenticated, setIsAuthenticated] = useState(() => {
     return authService.isAuthenticated();
   });
+  const [currentUser, setCurrentUser] = useState(() => authService.getCurrentUser());
+
+  usePermissionSync(axiosInstance, {
+    userKey: 'branch_admin_user',
+    tokenKey: 'branch_admin_token',
+    mirrorToSession: true,
+    onUserUpdated: (freshUser) => setCurrentUser(freshUser)
+  });
 
   useEffect(() => {
     try {
@@ -653,8 +671,14 @@ const App = () => {
   };
 
   if (!isAuthenticated) {
-    return <Login onLogin={() => setIsAuthenticated(true)} />;
+    return <Login onLogin={() => { setCurrentUser(authService.getCurrentUser()); setIsAuthenticated(true); }} />;
   }
+
+  const guard = (perms, element) => (
+    <PermissionGuard user={currentUser} permissions={perms} homePath="/">
+      {element}
+    </PermissionGuard>
+  );
 
   return (
     <ErrorBoundary>
@@ -665,7 +689,8 @@ const App = () => {
             isDesktopOpen={desktopSidebarOpen}
             setOpen={setMobileSidebarOpen} 
             onToggle={handleToggleSidebar}
-            onLogout={handleLogout} 
+            onLogout={handleLogout}
+            currentUser={currentUser}
           />
           
           {/* Mobile Sidebar Overlay */}
@@ -686,16 +711,16 @@ const App = () => {
                   <Route path="/branches-overview" element={<Dashboard />} />
                   <Route path="/dashboard" element={<Dashboard />} />
                   <Route path="/profile" element={<Profile />} />
-                  <Route path="/branches" element={<Branches />} />
-                  <Route path="/fee-collections" element={<FeeCollections />} />
-                  <Route path="/income-expense" element={<IncomeExpense />} />
-                  <Route path="/templates" element={<Templates />} />
-                  <Route path="/roles-permissions" element={<RolesPermissions />} />
+                  <Route path="/branches" element={guard(['branches.view', 'branches'], <Branches />)} />
+                  <Route path="/fee-collections" element={guard(['finances.fees', 'payments', 'fees'], <FeeCollections />)} />
+                  <Route path="/income-expense" element={guard(['finances.expense', 'finances', 'accounts'], <IncomeExpense />)} />
+                  <Route path="/templates" element={guard(['templates.view', 'templates'], <Templates />)} />
+                  <Route path="/roles-permissions" element={guard(['team.roles.manage', 'roles.manage', 'settings.roles.manage'], <RolesPermissions />)} />
 
                   {/* Reports & Audits */}
-                  <Route path="/reports/attendance-trends" element={<AttendanceTrends />} />
-                  <Route path="/reports/communications" element={<CommunicationsReport />} />
-                  <Route path="/reports/login-logs" element={<LoginLogs />} />
+                  <Route path="/reports/attendance-trends" element={guard(['attendance.students.view', 'attendance'], <AttendanceTrends />)} />
+                  <Route path="/reports/communications" element={guard(['communications.view', 'communications'], <CommunicationsReport />)} />
+                  <Route path="/reports/login-logs" element={guard(['branches.view', 'overview.view', 'overview'], <LoginLogs />)} />
 
                   {/* Clean Aliases & Backwards Compatibility */}
                   <Route path="/payments" element={<Navigate to="/fee-collections" replace />} />
@@ -704,7 +729,6 @@ const App = () => {
                   <Route path="/reports/schools-usage" element={<Navigate to="/branches" replace />} />
                   <Route path="/reports/engagement-audit" element={<Navigate to="/reports/attendance-trends" replace />} />
 
-                  {/* Fallback to Dashboard to avoid any dead ends */}
                   <Route path="*" element={<Dashboard />} />
                 </Routes>
               </div>

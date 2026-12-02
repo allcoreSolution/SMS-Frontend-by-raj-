@@ -1,6 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import Swal from 'sweetalert2';
+import {
+  getActiveUser,
+  getUserRoleName,
+  hasAnyPermission,
+  isFullAdmin,
+  normalizePermissions
+} from '../utils/permissions';
 import { 
   Gauge, UserCircle2, HandCoins, Send, Users, 
   HandHeart, FileSearch, UserPlus, Layers, Tags, 
@@ -147,46 +154,31 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
   const [schoolInfo, setSchoolInfo] = useState(getSchoolMeta);
   const [logoError, setLogoError] = useState(false);
 
-  const [userData, setUserData] = useState(() => {
-    try {
-      const u = JSON.parse(sessionStorage.getItem('accountant_user') || localStorage.getItem('accountant_user') || localStorage.getItem('user') || '{}');
-      return u;
-    } catch (_) {
-      return {};
-    }
-  });
+  const [userData, setUserData] = useState(() => getActiveUser() || {});
 
-  const userRole = userData?.role || 'Accountant';
-  const userRoleName = typeof userRole === 'object' ? (userRole?.name || 'Accountant') : (userData?.roleName || userRole || 'Accountant');
-  const userPermissions = Array.isArray(userData?.permissions) 
-    ? userData.permissions 
-    : (Array.isArray(userData?.role?.permissions) ? userData.role.permissions : []);
+  useEffect(() => {
+    const refreshUser = () => {
+      setUserData(getActiveUser() || {});
+    };
+    window.addEventListener('permissions_updated', refreshUser);
+    window.addEventListener('accountant_profile_updated', refreshUser);
+    window.addEventListener('storage', refreshUser);
+    return () => {
+      window.removeEventListener('permissions_updated', refreshUser);
+      window.removeEventListener('accountant_profile_updated', refreshUser);
+      window.removeEventListener('storage', refreshUser);
+    };
+  }, []);
 
-  const isSuperAdmin = userPermissions.includes('*') || 
-                       userPermissions.includes('all') || 
-                       userRoleName.toLowerCase().includes('admin');
+  const userRoleName = getUserRoleName(userData) || 'Accountant';
+  const userPermissions = normalizePermissions(userData);
+  const isSuperAdmin = isFullAdmin(userData);
 
   const hasPermission = (requiredKeys) => {
     if (isSuperAdmin) return true;
     if (!requiredKeys || requiredKeys.length === 0) return true;
-    if (!Array.isArray(requiredKeys)) requiredKeys = [requiredKeys];
-
-    // Baseline accountant access ONLY when no custom role permissions are configured
-    const isAccountant = userRoleName.toLowerCase().includes('account') || userRoleName.toLowerCase().includes('finance');
-    if (isAccountant && userPermissions.length === 0) {
-      const baseline = ['fees', 'accounts', 'students'];
-      if (requiredKeys.some(k => baseline.some(b => k.startsWith(b)))) {
-        return true;
-      }
-    }
-
-    return requiredKeys.some(key => {
-      if (userPermissions.includes(key)) return true;
-      const [module] = key.split('.');
-      if (userPermissions.includes(module) || userPermissions.includes(`${module}.*`)) return true;
-      if (userPermissions.some(p => p.startsWith(module + '.') || p === module)) return true;
-      return false;
-    });
+    const list = Array.isArray(requiredKeys) ? requiredKeys : [requiredKeys];
+    return hasAnyPermission(userData, list);
   };
 
   const showRolePermissionsModal = () => {

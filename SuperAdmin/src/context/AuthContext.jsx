@@ -1,12 +1,25 @@
 import React, { createContext, useContext, useState } from 'react';
 import axiosInstance from '../api/axios';
+import {
+  clearAllAuthCaches,
+  configurePanelAuthStorage,
+  hasAllPermissions,
+  hasAnyPermission,
+  hasPermission as checkPermission
+} from '../utils/permissions';
+import { usePermissionSync } from '../hooks/usePermissionSync';
+
+configurePanelAuthStorage({
+  userKeys: ['sa_user', 'superadmin_user'],
+  tokenKeys: ['superadmin_token']
+});
 
 const AuthContext = createContext(null);
 
 const getUserFromStorage = () => {
   try {
     const token = sessionStorage.getItem('superadmin_token') || localStorage.getItem('superadmin_token');
-    const saved = sessionStorage.getItem('sa_user') || localStorage.getItem('sa_user');
+    const saved = sessionStorage.getItem('sa_user') || localStorage.getItem('sa_user') || sessionStorage.getItem('superadmin_user') || localStorage.getItem('superadmin_user');
     if (!token || !saved) return null;
     const parsed = typeof saved === 'string' ? JSON.parse(saved) : saved;
     if (parsed) {
@@ -14,7 +27,6 @@ const getUserFromStorage = () => {
       if (storedAvatar && !parsed.avatar) {
         parsed.avatar = storedAvatar;
       }
-      // Ensure session and local are in sync
       if (!sessionStorage.getItem('superadmin_token')) {
         try {
           sessionStorage.setItem('superadmin_token', token);
@@ -32,8 +44,16 @@ const getUserFromStorage = () => {
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(getUserFromStorage);
 
+  const { refreshPermissions } = usePermissionSync(axiosInstance, {
+    userKey: 'sa_user',
+    tokenKey: 'superadmin_token',
+    mirrorToSession: true,
+    onUserUpdated: (freshUser) => setUser(freshUser)
+  });
+
   const login = async (email, password) => {
     try {
+      clearAllAuthCaches(['superadmin_cached_roles', 'superadmin_cached_role_users']);
       const response = await axiosInstance.post('/auth/login', {
         email,
         username: email,
@@ -45,17 +65,31 @@ export const AuthProvider = ({ children }) => {
         const token = authData.token;
         if (!token) return false;
 
+        const roleName = typeof authData.role === 'object'
+          ? (authData.role?.name || authData.roleName || 'SuperAdmin')
+          : (authData.roleName || authData.role || 'SuperAdmin');
+        const permissions = Array.isArray(authData.permissions)
+          ? authData.permissions
+          : (Array.isArray(authData.role?.permissions) ? authData.role.permissions : []);
+        const scope = authData.roleScope || authData.scope || authData.role?.scope || 'superadmin';
+
         const storedAvatar = localStorage.getItem('superadmin_user_avatar') || '';
         const userData = {
           id: authData._id || authData.id,
+          _id: authData._id || authData.id,
           name: authData.username || authData.name || 'Super Admin',
+          username: authData.username || authData.name,
           email: authData.email || email,
-          role: (authData.role || 'superadmin').toString().toLowerCase(),
+          role: roleName,
+          roleName,
+          roleDetails: authData.roleDetails || (typeof authData.role === 'object' ? authData.role : null),
+          scope,
+          roleScope: scope,
+          permissions,
           avatar: (authData.avatar && authData.avatar.length < 50000 ? authData.avatar : '') || storedAvatar || '',
         };
 
-        // Safety: strip huge base64 photos to prevent localStorage quota exhaustion
-        const safeAuthData = { ...authData };
+        const safeAuthData = { ...authData, ...userData };
         if (safeAuthData.photo && safeAuthData.photo.length > 50000) {
           safeAuthData.photo = '';
         }
@@ -85,11 +119,15 @@ export const AuthProvider = ({ children }) => {
   };
 
   const loginDemo = (customUser = {}) => {
+    clearAllAuthCaches();
     const demoUser = {
       id: 'superadmin_master_root_id',
       name: 'Raj Yadav (Super Admin)',
       email: 'ryadavy498@gmail.com',
-      role: 'superadmin',
+      role: 'SuperAdmin',
+      roleName: 'SuperAdmin',
+      scope: 'superadmin',
+      permissions: ['all'],
       avatar: '',
       ...customUser,
     };
@@ -104,14 +142,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   const logout = () => {
-    try {
-      sessionStorage.removeItem('sa_user');
-      sessionStorage.removeItem('superadmin_token');
-      sessionStorage.removeItem('superadmin_user');
-      localStorage.removeItem('sa_user');
-      localStorage.removeItem('superadmin_token');
-      localStorage.removeItem('superadmin_user');
-    } catch (_) {}
+    clearAllAuthCaches(['superadmin_user_avatar', 'superadmin_cached_roles', 'superadmin_cached_role_users']);
     setUser(null);
   };
 
@@ -127,6 +158,7 @@ export const AuthProvider = ({ children }) => {
       }
       try {
         localStorage.setItem('sa_user', JSON.stringify(updatedUser));
+        sessionStorage.setItem('sa_user', JSON.stringify(updatedUser));
       } catch (e) {
         console.warn('Failed to update sa_user in localStorage', e);
       }
@@ -139,7 +171,18 @@ export const AuthProvider = ({ children }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, login, loginDemo, logout, updateUser, isAuthenticated }}>
+    <AuthContext.Provider value={{
+      user,
+      login,
+      loginDemo,
+      logout,
+      updateUser,
+      isAuthenticated,
+      refreshPermissions,
+      hasPermission: (mod, act) => checkPermission(user, mod, act),
+      hasAnyPermission: (list) => hasAnyPermission(user, list),
+      hasAllPermissions: (list) => hasAllPermissions(user, list)
+    }}>
       {children}
     </AuthContext.Provider>
   );

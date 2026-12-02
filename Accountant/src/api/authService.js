@@ -1,5 +1,11 @@
 import axiosInstance from './axios';
 import localDb from './localDb';
+import { clearAllAuthCaches, configurePanelAuthStorage } from '../utils/permissions';
+
+configurePanelAuthStorage({
+  userKeys: ['accountant_user', 'user'],
+  tokenKeys: ['accountant_token', 'token']
+});
 
 const DEMO_EMAIL = 'accountant@allcoresolution.com';
 const DEMO_PASSWORD = 'admin@123';
@@ -11,6 +17,7 @@ export const authService = {
 
     // Attempt real backend authentication first
     try {
+      clearAllAuthCaches();
       const response = await axiosInstance.post('/auth/login', {
         email: identifier,
         username: identifier,
@@ -27,12 +34,23 @@ export const authService = {
           shortName: userData.schoolShortName || userData.school?.shortName || 'allcore',
           logo: userData.schoolLogo || userData.school?.logo || null,
         };
+        const roleName = typeof userData.role === 'object' ? (userData.role?.name || userData.roleName) : (userData.roleName || userData.role || 'Accountant');
+        const permissions = Array.isArray(userData.permissions)
+          ? userData.permissions
+          : (Array.isArray(userData.role?.permissions) ? userData.role.permissions : []);
+        const scope = userData.roleScope || userData.scope || userData.role?.scope || 'school';
+
         const user = {
           token,
           _id: userData._id,
           name: userData.firstName ? `${userData.firstName} ${userData.lastName || ''}`.trim() : (userData.name || userData.username || 'Accountant'),
           email: userData.email,
-          role: typeof userData.role === 'object' ? userData.role?.name : userData.role || 'Accountant',
+          role: roleName,
+          roleName,
+          roleDetails: userData.roleDetails || (typeof userData.role === 'object' ? userData.role : null),
+          scope,
+          roleScope: scope,
+          permissions,
           staffId: userData.staffId || '',
           tenant: userData.tenant,
           school: schoolObj,
@@ -46,6 +64,7 @@ export const authService = {
         localStorage.setItem('accountant_token', token);
         localStorage.setItem('token', token);
         localStorage.setItem('accountant_user', JSON.stringify(user));
+        localStorage.setItem('user', JSON.stringify(user));
         if (user.schoolName) {
           localStorage.setItem('schoolName', user.schoolName);
         }
@@ -97,11 +116,7 @@ export const authService = {
   },
 
   logout: () => {
-    sessionStorage.removeItem('accountant_token');
-    sessionStorage.removeItem('accountant_user');
-    localStorage.removeItem('accountant_token');
-    localStorage.removeItem('token');
-    localStorage.removeItem('accountant_user');
+    clearAllAuthCaches(['user', 'token']);
   },
 
   getCurrentUser: () => {
@@ -113,7 +128,10 @@ export const authService = {
     }
   },
 
-  isAuthenticated: () => !!(sessionStorage.getItem('accountant_token') && sessionStorage.getItem('accountant_user')),
+  isAuthenticated: () => !!(
+    (sessionStorage.getItem('accountant_token') || localStorage.getItem('accountant_token')) &&
+    (sessionStorage.getItem('accountant_user') || localStorage.getItem('accountant_user'))
+  ),
 };
 
 export default authService;

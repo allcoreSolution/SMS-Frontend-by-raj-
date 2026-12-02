@@ -1,6 +1,13 @@
-import { Routes, Route, Navigate } from "react-router-dom";
+import { Routes, Route, Navigate, Outlet } from "react-router-dom";
 import MainLayout from "./components/layout/MainLayout";
 import UnderConstruction from "./components/layout/UnderConstruction";
+import PermissionGuard from "./components/PermissionGuard";
+
+const PermRoute = ({ module, action = null, permissions = null }) => (
+  <PermissionGuard module={module} action={action} permissions={permissions} homePath="/">
+    <Outlet />
+  </PermissionGuard>
+);
 import Dashboard from "./pages/Dashboard";
 import FinanceDashboard from "./pages/finance/FinanceDashboard";
 import CollectFees from "./pages/finance/CollectFees";
@@ -290,6 +297,7 @@ function App() {
         <Route path="/content-safety" element={<ContentSafety />} />
 
         {/* CBC Routes (both /cbc/* and /cbc-academics/*) */}
+        <Route element={<PermRoute module="cbc" />}>
         <Route path="/cbc/dashboard" element={<CbcDashboard />} />
         <Route path="/cbc-academics/dashboard" element={<CbcDashboard />} />
         <Route path="/cbc/strands-outcomes" element={<StrandsAndOutcomes />} />
@@ -302,14 +310,17 @@ function App() {
         <Route path="/cbc-academics/pathways-tracks" element={<PathwaysTracks />} />
         <Route path="/cbc/reports" element={<CbcReports />} />
         <Route path="/cbc-academics/reports" element={<CbcReports />} />
+        </Route>
 
         {/* Lead Management Extended Routes */}
+        <Route element={<PermRoute module="leads" />}>
         <Route path="/leads/all" element={<AllLeads />} />
         <Route path="/leads/follow-ups" element={<LeadFollowUps />} />
         <Route path="/leads/guide" element={<LeadGuide />} />
+        </Route>
 
         {/* Online Exams Dashboard */}
-        <Route path="/online-exams/dashboard" element={<OnlineExamDashboard />} />
+        <Route path="/online-exams/dashboard" element={<PermissionGuard module="online_exams" homePath="/"><OnlineExamDashboard /></PermissionGuard>} />
         
         <Route path="/study-center/dashboard" element={<StudyCenterDashboard />} />
         <Route path="/study-center/classwork-logbook" element={<StudyCenterDashboard initialTab="Classwork & Logbook" />} />
@@ -343,18 +354,22 @@ function App() {
         <Route path="/live-classes/settings" element={<LiveClassSettings />} />
         
         {/* Library routes */}
+        <Route element={<PermRoute module="library" />}>
         <Route path="/library/dashboard" element={<LibraryDashboard />} />
         <Route path="/library/issue-return" element={<LibraryDashboard initialTab="Issue/Return Book" />} />
         <Route path="/library/issue-retur" element={<LibraryDashboard initialTab="Issue/Return Book" />} />
         <Route path="/library/manage" element={<LibraryDashboard initialTab="Manage Books" />} />
         <Route path="/library/categories" element={<LibraryDashboard initialTab="Categories" />} />
+        </Route>
         
         {/* specific routes */}
+        <Route element={<PermRoute module="fees" />}>
         <Route path="/finance/dashboard" element={<FinanceDashboard />} />
         <Route path="/finance/collect" element={<CollectFees />} />
         <Route path="/finance/collect/:id" element={<StudentFeeCollection />} />
         <Route path="/finance/search-due-fees" element={<SearchDueFees />} />
         <Route path="/finance/transactions" element={<AllTransactions />} />
+        </Route>
 
         {/* Communicate routes */}
         <Route path="/communicate/notice-board" element={<NoticeBoard />} />
@@ -364,7 +379,8 @@ function App() {
         <Route path="/communicate/broadcast-history" element={<BroadcastHistory />} />
         <Route path="/communicate/image-gallery" element={<ImageGallery />} />
 
-        {/* HRMS routes */}
+        {/* Finance Extended routes */}
+        <Route element={<PermRoute module="fees" />}>
         <Route path="/finance/receipt/:id" element={<FeeReceipt />} />
         <Route path="/finance/online-transactions" element={<OnlineTransactions />} />
         <Route path="/finance/challans" element={<FeeChallans />} />
@@ -383,8 +399,10 @@ function App() {
         <Route path="/finance/slip-history" element={<DueSlipHistory />} />
         <Route path="/finance/audit" element={<FeeDataAudit />} />
         <Route path="/finance/data-audit" element={<FeeDataAudit />} />
+        </Route>
 
         {/* Accounts module routes */}
+        <Route element={<PermRoute module="accounts" />}>
         <Route path="/accounts/dashboard" element={<AccountsDashboard />} />
         <Route path="/accounts/income" element={<Income />} />
         <Route path="/accounts/income/add" element={<AddNewIncome />} />
@@ -395,29 +413,31 @@ function App() {
         <Route path="/accounts/expense-heads" element={<ExpenseHeads />} />
         <Route path="/accounts/expense-heads/add" element={<AddNewExpenseHead />} />
         <Route path="/accounts/bank-accounts" element={<BankAccounts />} />
+        </Route>
 
         {/* Student Module */}
-        <Route path="/students/dashboard" element={<StudentDashboard />} />
-        <Route path="/students/list" element={<StudentList />} />
-        <Route path="/students/search-photo" element={<SearchByPhoto />} />
-        <Route path="/students/admission" element={<StudentAdmission />} />
-        <Route path="/students/custom-fields" element={<CustomFields />} />
-        <Route path="/students/custom-fields/add" element={<CustomFields />} />
-        <Route path="/students/parents" element={<ParentsList />} />
-        <Route path="/students/parents/add" element={<AddParent />} />
-        <Route path="/students/attendance" element={<StudentAttendance />} />
-        <Route path="/students/attendance/import" element={<BulkAttendanceUpload />} />
-        <Route path="/students/behavior" element={<BehaviorRecords />} />
-        <Route path="/students/behavior/add" element={<AddBehaviorRecord />} />
-        <Route path="/students/houses" element={<StudentHouses />} />
-        <Route path="/students/houses/add" element={<AddStudentHouse />} />
-        <Route path="/students/categories" element={<StudentCategories />} />
-        <Route path="/students/categories/add" element={<AddStudentCategory />} />
-        <Route path="/students/tc" element={<TCAndExit />} />
-        <Route path="/students/health" element={<StudentHealthRecords />} />
-        <Route path="/students/health/:id" element={<HealthDashboard />} />
+        <Route path="/students/dashboard" element={<PermissionGuard module="students" homePath="/"><StudentDashboard /></PermissionGuard>} />
+        <Route path="/students/list" element={<PermissionGuard module="students" homePath="/"><StudentList /></PermissionGuard>} />
+        <Route path="/students/search-photo" element={<PermissionGuard module="students" homePath="/"><SearchByPhoto /></PermissionGuard>} />
+        <Route path="/students/admission" element={<PermissionGuard permissions={['students.admission.create', 'students.create']} homePath="/"><StudentAdmission /></PermissionGuard>} />
+        <Route path="/students/custom-fields" element={<PermissionGuard module="students" homePath="/"><CustomFields /></PermissionGuard>} />
+        <Route path="/students/custom-fields/add" element={<PermissionGuard permissions={['students.edit', 'settings']} homePath="/"><CustomFields /></PermissionGuard>} />
+        <Route path="/students/parents" element={<PermissionGuard module="students" homePath="/"><ParentsList /></PermissionGuard>} />
+        <Route path="/students/parents/add" element={<PermissionGuard permissions={['students.admission.create', 'students.create']} homePath="/"><AddParent /></PermissionGuard>} />
+        <Route path="/students/attendance" element={<PermissionGuard permissions={['students.attendance.manage', 'attendance.view']} homePath="/"><StudentAttendance /></PermissionGuard>} />
+        <Route path="/students/attendance/import" element={<PermissionGuard permissions={['students.attendance.manage', 'attendance.create']} homePath="/"><BulkAttendanceUpload /></PermissionGuard>} />
+        <Route path="/students/behavior" element={<PermissionGuard module="students" homePath="/"><BehaviorRecords /></PermissionGuard>} />
+        <Route path="/students/behavior/add" element={<PermissionGuard permissions={['students.behavior.manage', 'students.edit']} homePath="/"><AddBehaviorRecord /></PermissionGuard>} />
+        <Route path="/students/houses" element={<PermissionGuard module="students" homePath="/"><StudentHouses /></PermissionGuard>} />
+        <Route path="/students/houses/add" element={<PermissionGuard module="students" action="create" homePath="/"><AddStudentHouse /></PermissionGuard>} />
+        <Route path="/students/categories" element={<PermissionGuard module="students" homePath="/"><StudentCategories /></PermissionGuard>} />
+        <Route path="/students/categories/add" element={<PermissionGuard module="students" action="create" homePath="/"><AddStudentCategory /></PermissionGuard>} />
+        <Route path="/students/tc" element={<PermissionGuard permissions={['students.exit.manage', 'students.delete']} homePath="/"><TCAndExit /></PermissionGuard>} />
+        <Route path="/students/health" element={<PermissionGuard module="students" homePath="/"><StudentHealthRecords /></PermissionGuard>} />
+        <Route path="/students/health/:id" element={<PermissionGuard module="students" homePath="/"><HealthDashboard /></PermissionGuard>} />
 
         {/* Academics Module */}
+        <Route element={<PermRoute module="academics" />}>
         <Route path="/academics/dashboard" element={<AcademicDashboard />} />
         <Route path="/academics/sessions" element={<AcademicSessions />} />
         <Route path="/academics/sessions/add" element={<AddNewSession />} />
@@ -435,8 +455,10 @@ function App() {
         <Route path="/academics/manage-periods" element={<ManagePeriods />} />
         <Route path="/academics/timetable" element={<Timetable />} />
         <Route path="/academics/promote" element={<Promote />} />
+        </Route>
 
         {/* Front Office Routes */}
+        <Route element={<PermRoute module="front_office" />}>
         <Route path="/front-office/dashboard" element={<FrontOfficeDashboard />} />
         <Route path="/front-office/admission-enquiries" element={<AdmissionEnquiries />} />
         <Route path="/front-office/admission-enquiries/add" element={<AddNewEnquiry />} />
@@ -461,8 +483,10 @@ function App() {
         <Route path="/front-office/campus-workers/edit/:id" element={<RegisterCampusWorker />} />
         <Route path="/front-office/campus-workers/view/:id" element={<CampusWorkerDetails />} />
         <Route path="/front-office/campus-workers/logs" element={<CampusWorkerInOutLog />} />
+        </Route>
         
         {/* Leads */}
+        <Route element={<PermRoute module="leads" />}>
         <Route path="/leads" element={<LeadDashboard />} />
         <Route path="/leads/dashboard" element={<LeadDashboard />} />
         <Route path="/leads/pipeline" element={<PipelineBoard />} />
@@ -470,54 +494,60 @@ function App() {
         <Route path="/leads/follow-ups" element={<LeadFollowUps />} />
         <Route path="/leads/sources-stages" element={<SourcesAndStages />} />
         <Route path="/leads/guide" element={<LeadGuide />} />
+        </Route>
 
         
         {/* Communication Routes */}
         <Route path="/messages" element={<Messages />} />
-        <Route path="/chat-moderation" element={<ChatModeration />} />
-        <Route path="/comms-wallet" element={<CommsWallet />} />
-        <Route path="/backup" element={<BackupManagement />} />
-        <Route path="/settings/backup" element={<BackupManagement />} />
+        <Route path="/chat-moderation" element={<PermissionGuard permissions={['communication', 'settings']} homePath="/"><ChatModeration /></PermissionGuard>} />
+        <Route path="/comms-wallet" element={<PermissionGuard permissions={['communication', 'settings', 'billing']} homePath="/"><CommsWallet /></PermissionGuard>} />
+        <Route path="/backup" element={<PermissionGuard permissions={['settings.backup.manage', 'settings']} homePath="/"><BackupManagement /></PermissionGuard>} />
+        <Route path="/settings/backup" element={<PermissionGuard permissions={['settings.backup.manage', 'settings']} homePath="/"><BackupManagement /></PermissionGuard>} />
         {/* Settings & Billing Routes */}
         <Route path="/settings" element={<Navigate to="/settings/school-settings" replace />} />
-        <Route path="/settings/school-settings" element={<SchoolSettings />} />
-        <Route path="/settings/custom-fields" element={<CustomFields />} />
-        <Route path="/settings/roles-permissions" element={<RolesPermissions />} />
-        <Route path="/roles-permissions" element={<RolesPermissions />} />
-        <Route path="/roles" element={<RolesPermissions />} />
-        <Route path="/settings/payment-gateway" element={<PaymentGateway />} />
-        <Route path="/settings/notification-settings" element={<NotificationSettings />} />
-        <Route path="/settings/admission-settings" element={<AdmissionSettings />} />
-        <Route path="/settings/admission-form-fields" element={<AdmissionFormFields />} />
-        <Route path="/settings/admission-form-field" element={<AdmissionFormFields />} />
-        <Route path="/settings/audit-trail" element={<AuditTrail />} />
-        <Route path="/settings/subscription" element={<Subscription />} />
-        <Route path="/settings/subscription-history" element={<SubscriptionHistory />} />
-        <Route path="/settings/module-settings" element={<ModuleSettings />} />
-        <Route path="/settings/content-safety" element={<ContentSafety />} />
-        <Route path="/reports" element={<ReportsHub />} />
+        <Route path="/settings/school-settings" element={<PermissionGuard module="settings" homePath="/"><SchoolSettings /></PermissionGuard>} />
+        <Route path="/settings/custom-fields" element={<PermissionGuard module="settings" homePath="/"><CustomFields /></PermissionGuard>} />
+        <Route path="/settings/roles-permissions" element={<PermissionGuard permissions={['settings.roles.manage', 'roles.manage', 'settings']} homePath="/"><RolesPermissions /></PermissionGuard>} />
+        <Route path="/roles-permissions" element={<PermissionGuard permissions={['settings.roles.manage', 'roles.manage', 'settings']} homePath="/"><RolesPermissions /></PermissionGuard>} />
+        <Route path="/roles" element={<PermissionGuard permissions={['settings.roles.manage', 'roles.manage', 'settings']} homePath="/"><RolesPermissions /></PermissionGuard>} />
+        <Route path="/settings/payment-gateway" element={<PermissionGuard permissions={['settings.gateway.manage', 'settings']} homePath="/"><PaymentGateway /></PermissionGuard>} />
+        <Route path="/settings/notification-settings" element={<PermissionGuard permissions={['settings.notifications.manage', 'settings']} homePath="/"><NotificationSettings /></PermissionGuard>} />
+        <Route path="/settings/admission-settings" element={<PermissionGuard module="settings" homePath="/"><AdmissionSettings /></PermissionGuard>} />
+        <Route path="/settings/admission-form-fields" element={<PermissionGuard module="settings" homePath="/"><AdmissionFormFields /></PermissionGuard>} />
+        <Route path="/settings/admission-form-field" element={<PermissionGuard module="settings" homePath="/"><AdmissionFormFields /></PermissionGuard>} />
+        <Route path="/settings/audit-trail" element={<PermissionGuard permissions={['settings.backup.manage', 'settings']} homePath="/"><AuditTrail /></PermissionGuard>} />
+        <Route path="/settings/subscription" element={<PermissionGuard module="settings" homePath="/"><Subscription /></PermissionGuard>} />
+        <Route path="/settings/subscription-history" element={<PermissionGuard module="settings" homePath="/"><SubscriptionHistory /></PermissionGuard>} />
+        <Route path="/settings/module-settings" element={<PermissionGuard module="settings" homePath="/"><ModuleSettings /></PermissionGuard>} />
+        <Route path="/settings/content-safety" element={<PermissionGuard module="settings" homePath="/"><ContentSafety /></PermissionGuard>} />
+        <Route path="/reports" element={<PermissionGuard permissions={['reports.view', 'students.view', 'fees.view', 'accounts.view', 'hr.view']} homePath="/"><ReportsHub /></PermissionGuard>} />
+        <Route element={<PermRoute module="cctv" />}>
         <Route path="/cctv" element={<Navigate to="/cctv/camera-wall" replace />} />
         <Route path="/cctv/camera-wall" element={<CameraWall />} />
         <Route path="/cctv/cameras" element={<CameraWall />} />
         <Route path="/cctv/access-log" element={<CameraWall />} />
+        </Route>
         <Route path="/engagement" element={<Navigate to="/engagement/birthday-manager" replace />} />
         <Route path="/engagement/creatives" element={<Creatives />} />
         <Route path="/engagement/birthday-manager" element={<BirthdayManager />} />
         <Route path="/engagement/festival-greetings" element={<FestivalGreetings />} />
         <Route path="/engagement/auto-send-settings" element={<AutoSendSettings />} />
         <Route path="/asset-management" element={<Navigate to="/asset-management/dashboard" replace />} />
-        <Route path="/asset-management/:tab" element={<AssetManagementDashboard />} />
+        <Route path="/asset-management/:tab" element={<PermissionGuard module="inventory" homePath="/"><AssetManagementDashboard /></PermissionGuard>} />
         <Route path="/help-center" element={<Navigate to="/help-center/articles" replace />} />
         <Route path="/help-center/articles" element={<HelpCenter />} />
         <Route path="/help-center/categories" element={<KbCategories />} />
         <Route path="/help-center/ai-chatbot" element={<AiChatbot />} />
         <Route path="/help-center/tickets/*" element={<ContactSupport />} />
+        <Route element={<PermRoute module="hostel" />}>
         <Route path="/hostel" element={<Navigate to="/hostel/dashboard" replace />} />
         <Route path="/hostel/dashboard" element={<HostelDashboard />} />
         <Route path="/hostel/student-allocation" element={<HostelDashboard />} />
         <Route path="/hostel/manage-rooms" element={<HostelDashboard />} />
         <Route path="/hostel/room-types" element={<HostelDashboard />} />
         <Route path="/hostel/manage-hostels" element={<HostelDashboard />} />
+        </Route>
+        <Route element={<PermRoute module="transport" />}>
         <Route path="/transport/dashboard" element={<TransportDashboard />} />
         <Route path="/transport/live-operations" element={<TransportDashboard />} />
         <Route path="/transport/manage-vehicles" element={<TransportDashboard />} />
@@ -525,6 +555,7 @@ function App() {
         <Route path="/transport/live-tracking" element={<TransportDashboard />} />
         <Route path="/transport/drivers" element={<TransportDashboard />} />
         <Route path="/transport/boarding-register" element={<TransportDashboard />} />
+        </Route>
         {/* Compliance & Governance routes */}
         <Route path="/compliance/overview" element={<ComplianceDashboard />} />
         <Route path="/compliance/packs" element={<ComplianceDashboard />} />
@@ -619,6 +650,7 @@ function App() {
         <Route path="/osm-module/reports" element={<OSMReports />} />
         <Route path="/osm-module/guide" element={<OSMGuide />} />
 
+        <Route element={<PermRoute module="lesson_plan" />}>
         <Route path="/lesson-planner/dashboard" element={<LessonPlannerDashboard />} />
         <Route path="/lesson-planner/plans" element={<LessonPlans />} />
         <Route path="/lesson-planner/review" element={<LessonPlannerReview />} />
@@ -628,7 +660,9 @@ function App() {
         <Route path="/lesson-planner/reports" element={<LessonPlannerReports />} />
         <Route path="/lesson-planner/guide" element={<LessonPlannerGuide />} />
         <Route path="/lesson-planner/new" element={<NewLessonPlan />} />
+        </Route>
 
+        <Route element={<PermRoute module="ptm" />}>
         <Route path="/ptm/dashboard" element={<PTMDashboard />} />
         <Route path="/ptm/schedule" element={<SchedulePTM />} />
         <Route path="/ptm/attendance" element={<PTMAttendance />} />
@@ -638,35 +672,36 @@ function App() {
         <Route path="/ptm/follow-ups" element={<PTMFollowups />} />
         <Route path="/ptm/reports" element={<PTMReports />} />
         <Route path="/ptm/guide" element={<PTMGuide />} />
+        </Route>
 
         {/* HR Module */}
-        <Route path="/hr/dashboard" element={<HRDashboard />} />
-        <Route path="/hr/staff" element={<HRStaffDirectory />} />
-        <Route path="/hr/staff/new" element={<HRAddStaff />} />
-        <Route path="/hr/staff/edit/:id" element={<HRAddStaff />} />
-        <Route path="/hr/staff/profile/:id" element={<HRStaffProfile />} />
-        <Route path="/hr/attendance" element={<HRAttendance />} />
-        <Route path="/hr/staff-attendance" element={<HRAttendance />} />
-        <Route path="/hr/payroll" element={<HRPayroll />} />
-        <Route path="/hr/set-salary" element={<HRSetSalary />} />
-        <Route path="/hr/approve-leave" element={<HRApproveLeave />} />
-        <Route path="/hr/leave-types" element={<HRLeaveTypes />} />
+        <Route path="/hr/dashboard" element={<PermissionGuard module="hr" homePath="/"><HRDashboard /></PermissionGuard>} />
+        <Route path="/hr/staff" element={<PermissionGuard module="hr" homePath="/"><HRStaffDirectory /></PermissionGuard>} />
+        <Route path="/hr/staff/new" element={<PermissionGuard module="hr" action="create" homePath="/"><HRAddStaff /></PermissionGuard>} />
+        <Route path="/hr/staff/edit/:id" element={<PermissionGuard module="hr" action="edit" homePath="/"><HRAddStaff /></PermissionGuard>} />
+        <Route path="/hr/staff/profile/:id" element={<PermissionGuard module="hr" action="view" homePath="/"><HRStaffProfile /></PermissionGuard>} />
+        <Route path="/hr/attendance" element={<PermissionGuard module="hr" homePath="/"><HRAttendance /></PermissionGuard>} />
+        <Route path="/hr/staff-attendance" element={<PermissionGuard module="hr" homePath="/"><HRAttendance /></PermissionGuard>} />
+        <Route path="/hr/payroll" element={<PermissionGuard permissions={['hr.payroll.manage', 'payroll', 'hr']} homePath="/"><HRPayroll /></PermissionGuard>} />
+        <Route path="/hr/set-salary" element={<PermissionGuard permissions={['hr.payroll.manage', 'payroll', 'hr.edit']} homePath="/"><HRSetSalary /></PermissionGuard>} />
+        <Route path="/hr/approve-leave" element={<PermissionGuard permissions={['hr.leaves.manage', 'hr.approve', 'leaves']} homePath="/"><HRApproveLeave /></PermissionGuard>} />
+        <Route path="/hr/leave-types" element={<PermissionGuard module="hr" homePath="/"><HRLeaveTypes /></PermissionGuard>} />
         
         {/* NEW HR ROUTES FOR APPRAISALS */}
-        <Route path="/hr/appraisals" element={<HRAppraisals />} />
-        <Route path="/hr/appraisal-cycles" element={<HRAppraisalCycles />} />
-        <Route path="/hr/appraisal-criteria" element={<HRAppraisalCriteria />} />
+        <Route path="/hr/appraisals" element={<PermissionGuard module="hr" homePath="/"><HRAppraisals /></PermissionGuard>} />
+        <Route path="/hr/appraisal-cycles" element={<PermissionGuard module="hr" homePath="/"><HRAppraisalCycles /></PermissionGuard>} />
+        <Route path="/hr/appraisal-criteria" element={<PermissionGuard module="hr" homePath="/"><HRAppraisalCriteria /></PermissionGuard>} />
         
-        <Route path="/hr/departments" element={<HRDepartments />} />
-        <Route path="/hr/designations" element={<HRDesignations />} />
-        <Route path="/hr/id-cards" element={<HRIdCards />} />
-        <Route path="/hr/manage-loans" element={<HRLoans />} />
-        <Route path="/hr/salary-templates" element={<HRSalaryTemplates />} />
-        <Route path="/hr/salary-templates/create" element={<HRSalaryTemplateForm />} />
-        <Route path="/hr/salary-templates/edit/:id" element={<HRSalaryTemplateForm isEdit={true} />} />
-        <Route path="/hr/settings" element={<HRSettings />} />
+        <Route path="/hr/departments" element={<PermissionGuard module="hr" homePath="/"><HRDepartments /></PermissionGuard>} />
+        <Route path="/hr/designations" element={<PermissionGuard module="hr" homePath="/"><HRDesignations /></PermissionGuard>} />
+        <Route path="/hr/id-cards" element={<PermissionGuard module="hr" homePath="/"><HRIdCards /></PermissionGuard>} />
+        <Route path="/hr/manage-loans" element={<PermissionGuard module="hr" homePath="/"><HRLoans /></PermissionGuard>} />
+        <Route path="/hr/salary-templates" element={<PermissionGuard permissions={['hr.payroll.manage', 'hr']} homePath="/"><HRSalaryTemplates /></PermissionGuard>} />
+        <Route path="/hr/salary-templates/create" element={<PermissionGuard permissions={['hr.payroll.manage', 'hr.create']} homePath="/"><HRSalaryTemplateForm /></PermissionGuard>} />
+        <Route path="/hr/salary-templates/edit/:id" element={<PermissionGuard permissions={['hr.payroll.manage', 'hr.edit']} homePath="/"><HRSalaryTemplateForm isEdit={true} /></PermissionGuard>} />
+        <Route path="/hr/settings" element={<PermissionGuard permissions={['hr', 'settings']} homePath="/"><HRSettings /></PermissionGuard>} />
         {/* HR Route Aliases */}
-        <Route path="/hr/leaves/approve" element={<HRApproveLeave />} />
+        <Route path="/hr/leaves/approve" element={<PermissionGuard permissions={['hr.leaves.manage', 'hr.approve']} homePath="/"><HRApproveLeave /></PermissionGuard>} />
         <Route path="/hr/leaves/types" element={<HRLeaveTypes />} />
         <Route path="/hr/salary/set" element={<HRSetSalary />} />
         <Route path="/hr/salary/templates" element={<HRSalaryTemplates />} />

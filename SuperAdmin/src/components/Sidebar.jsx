@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { hasAnyPermission } from '../utils/permissions';
 import {
   Search, LayoutDashboard, User, Building2, Layers,
   Users, LayoutTemplate, BarChart3,
@@ -16,70 +17,70 @@ const navSections = [
     items: [
       { to: '/', icon: LayoutDashboard, label: 'Dashboard', color: '#fb923c', bg: 'rgba(251,146,60,0.15)' },
       { to: '/profile', icon: User, label: 'My Profile', color: '#f472b6', bg: 'rgba(244,114,182,0.15)' },
-      { to: '/schools', icon: Building2, label: 'Schools', color: '#818cf8', bg: 'rgba(129,140,248,0.15)' },
-      { to: '/plans', icon: Layers, label: 'Plans', color: '#2dd4bf', bg: 'rgba(45,212,191,0.15)' },
-      { to: '/plan-addons', icon: Puzzle, label: 'Plan Add-ons', color: '#fb923c', bg: 'rgba(251,146,60,0.15)' },
-      { to: '/team', icon: Users, label: 'Team', color: '#f472b6', bg: 'rgba(244,114,182,0.15)' },
-      { to: '/roles-permissions', icon: ShieldCheck, label: 'Roles & Permissions', color: '#a855f7', bg: 'rgba(168,85,247,0.15)' },
-      { to: '/payments', icon: CreditCard, label: 'Payments', color: '#4ade80', bg: 'rgba(74,222,128,0.15)' },
-      { to: '/license-orders', icon: ShoppingBag, label: 'License Orders', badge: 'GST Ready', color: '#f59e0b', bg: 'rgba(245,158,11,0.15)' },
-      { to: '/templates', icon: LayoutTemplate, label: 'Templates', color: '#c084fc', bg: 'rgba(192,132,252,0.15)' },
+      { to: '/schools', icon: Building2, label: 'Schools', perms: ['tenants.view', 'tenants'], color: '#818cf8', bg: 'rgba(129,140,248,0.15)' },
+      { to: '/plans', icon: Layers, label: 'Plans', perms: ['plans.view', 'plans'], color: '#2dd4bf', bg: 'rgba(45,212,191,0.15)' },
+      { to: '/plan-addons', icon: Puzzle, label: 'Plan Add-ons', perms: ['plans.view', 'plans'], color: '#fb923c', bg: 'rgba(251,146,60,0.15)' },
+      { to: '/team', icon: Users, label: 'Team', perms: ['team.members.manage', 'team'], color: '#f472b6', bg: 'rgba(244,114,182,0.15)' },
+      { to: '/roles-permissions', icon: ShieldCheck, label: 'Roles & Permissions', perms: ['team.roles.manage', 'roles.manage', 'settings.roles.manage'], color: '#a855f7', bg: 'rgba(168,85,247,0.15)' },
+      { to: '/payments', icon: CreditCard, label: 'Payments', perms: ['billing.payments.view', 'billing'], color: '#4ade80', bg: 'rgba(74,222,128,0.15)' },
+      { to: '/license-orders', icon: ShoppingBag, label: 'License Orders', badge: 'GST Ready', perms: ['billing.license_orders.manage', 'billing'], color: '#f59e0b', bg: 'rgba(245,158,11,0.15)' },
+      { to: '/templates', icon: LayoutTemplate, label: 'Templates', perms: ['website.templates.manage', 'website'], color: '#c084fc', bg: 'rgba(192,132,252,0.15)' },
       {
         icon: BarChart3, label: 'Reports', color: '#60a5fa', bg: 'rgba(96,165,250,0.15)',
         children: [
-          { to: '/reports/schools-usage', label: 'Schools Usage' },
-          { to: '/reports/fee-collections', label: 'Fee Collections' },
-          { to: '/reports/login-logs', label: 'Login Logs' },
-          { to: '/reports/communications', label: 'Communications' }
+          { to: '/reports/schools-usage', label: 'Schools Usage', perms: ['tenants.view', 'tenants'] },
+          { to: '/reports/fee-collections', label: 'Fee Collections', perms: ['billing.payments.view', 'billing'] },
+          { to: '/reports/login-logs', label: 'Login Logs', perms: ['server', 'settings.audit.view'] },
+          { to: '/reports/communications', label: 'Communications', perms: ['comms.reports.view', 'comms'] }
         ]
       },
       {
         icon: Landmark, label: 'Billing & Gateways', color: '#22d3ee', bg: 'rgba(34,211,238,0.15)',
         children: [
-          { to: '/payment-gateways', label: 'Payment Gateways' },
-          { to: '/comms/wallets', label: 'Wallet Oversight' },
-          { to: '/sms-gateways', label: 'SMS Gateways' },
-          { to: '/comms/rate-cards', label: 'Rate Cards' }
+          { to: '/payment-gateways', label: 'Payment Gateways', perms: ['billing.gateways.manage', 'billing'] },
+          { to: '/comms/wallets', label: 'Wallet Oversight', perms: ['comms.wallets.manage', 'comms'] },
+          { to: '/sms-gateways', label: 'SMS Gateways', perms: ['comms.meta_dlt.manage', 'comms'] },
+          { to: '/comms/rate-cards', label: 'Rate Cards', perms: ['comms.rates.manage', 'comms'] }
         ]
       },
-      { to: '/support', icon: Headset, label: 'Support Tickets', color: '#9333ea', bg: 'rgba(147,51,234,0.15)' },
+      { to: '/support', icon: Headset, label: 'Support Tickets', perms: ['support.tickets.view', 'support'], color: '#9333ea', bg: 'rgba(147,51,234,0.15)' },
       {
         icon: Server, label: 'Server & Health', color: '#06b6d4', bg: 'rgba(6,182,212,0.15)',
         children: [
-          { to: '/server',           label: 'Live Telemetry & Health' },
-          { to: '/cron-monitor',     label: 'Cron Monitor' },
-          { to: '/infrastructure',   label: 'Infrastructure' }
+          { to: '/server',           label: 'Live Telemetry & Health', perms: ['server'] },
+          { to: '/cron-monitor',     label: 'Cron Monitor', perms: ['server'] },
+          { to: '/infrastructure',   label: 'Infrastructure', perms: ['server'] }
         ]
       },
       {
         icon: ShieldCheck, label: 'Audit & Governance', color: '#f87171', bg: 'rgba(248,113,113,0.15)',
         children: [
-          { to: '/audit-logs', label: 'Tamper-Proof Audit Logs' },
-          { to: '/alerts', label: 'Alerts & Broadcasts' },
+          { to: '/audit-logs', label: 'Tamper-Proof Audit Logs', perms: ['settings.audit.view', 'server'] },
+          { to: '/alerts', label: 'Alerts & Broadcasts', perms: ['comms', 'support'] },
           { to: '/notifications', label: 'Notifications Inbox' }
         ]
       },
       {
         icon: Settings, label: 'Settings', color: '#4ade80', bg: 'rgba(74,222,128,0.15)',
         children: [
-          { to: '/settings-center', label: 'Settings Center' },
-          { to: '/settings-general', label: 'General' },
-          { to: '/settings-appearance', label: 'Appearance' },
-          { to: '/settings-branding', label: 'App Branding' },
-          { to: '/settings-registration', label: 'Registration & Security' },
-          { to: '/settings-subscriptions', label: 'Subscriptions' },
-          { to: '/settings-whatsapp', label: 'WhatsApp Gateway' },
-          { to: '/settings-mail-smtp', label: 'Mail / SMTP' },
-          { to: '/settings-telegram', label: 'Telegram Bot' }
+          { to: '/settings-center', label: 'Settings Center', perms: ['settings'] },
+          { to: '/settings-general', label: 'General', perms: ['settings'] },
+          { to: '/settings-appearance', label: 'Appearance', perms: ['settings.branding.manage', 'settings'] },
+          { to: '/settings-branding', label: 'App Branding', perms: ['settings.branding.manage', 'settings'] },
+          { to: '/settings-registration', label: 'Registration & Security', perms: ['settings'] },
+          { to: '/settings-subscriptions', label: 'Subscriptions', perms: ['billing', 'settings'] },
+          { to: '/settings-whatsapp', label: 'WhatsApp Gateway', perms: ['comms', 'settings'] },
+          { to: '/settings-mail-smtp', label: 'Mail / SMTP', perms: ['settings'] },
+          { to: '/settings-telegram', label: 'Telegram Bot', perms: ['comms', 'settings'] }
         ]
       },
-      { to: '/api-docs', icon: Plug, label: 'API Docs', color: '#f87171', bg: 'rgba(248,113,113,0.15)' }
+      { to: '/api-docs', icon: Plug, label: 'API Docs', perms: ['server', 'settings'], color: '#f87171', bg: 'rgba(248,113,113,0.15)' }
     ]
   },
   {
     label: 'WEBSITE',
     items: [
-      { to: '/landing-templates', icon: Megaphone, label: 'Landing Templates', color: '#f472b6', bg: 'rgba(244,114,182,0.15)' }
+      { to: '/landing-templates', icon: Megaphone, label: 'Landing Templates', perms: ['website.templates.manage', 'website'], color: '#f472b6', bg: 'rgba(244,114,182,0.15)' }
     ]
   },
   {
@@ -88,21 +89,21 @@ const navSections = [
       {
         icon: BookOpen, label: 'Knowledge Base', color: '#3b82f6', bg: 'rgba(59,130,246,0.15)',
         children: [
-          { to: '/knowledge-base/articles', label: 'Articles' },
-          { to: '/knowledge-base/categories', label: 'Categories' }
+          { to: '/knowledge-base/articles', label: 'Articles', perms: ['website', 'support'] },
+          { to: '/knowledge-base/categories', label: 'Categories', perms: ['website', 'support'] }
         ]
       },
       {
         icon: BrainCircuit, label: 'AI Management', color: '#22c55e', bg: 'rgba(34,197,94,0.15)',
         children: [
-          { to: '/ai-analytics', label: 'Analytics' },
-          { to: '/settings-ai-mgmt', label: 'Configuration' },
-          { to: '/content-safety', label: 'Content Safety' },
-          { to: '/canvas-designer', label: 'Canvas Designer' },
-          { to: '/app-distribution', label: 'App Distribution' }
+          { to: '/ai-analytics', label: 'Analytics', perms: ['settings', 'server'] },
+          { to: '/settings-ai-mgmt', label: 'Configuration', perms: ['settings'] },
+          { to: '/content-safety', label: 'Content Safety', perms: ['settings'] },
+          { to: '/canvas-designer', label: 'Canvas Designer', perms: ['website'] },
+          { to: '/app-distribution', label: 'App Distribution', perms: ['settings'] }
         ]
       },
-      { to: '/onboarding-templates', icon: LayoutList, label: 'Onboarding Templates', color: '#eab308', bg: 'rgba(234,179,8,0.15)' }
+      { to: '/onboarding-templates', icon: LayoutList, label: 'Onboarding Templates', perms: ['tenants', 'website'], color: '#eab308', bg: 'rgba(234,179,8,0.15)' }
     ]
   },
   {
@@ -273,7 +274,30 @@ const Sidebar = ({ open, desktopOpen = true, mobileOpen = false, onClose, onTogg
     navigate('/login', { replace: true });
   };
 
-  const flatItems = navSections.flatMap(s => s.items).flatMap(item =>
+  const visibleSections = useMemo(() => {
+    const canSee = (item) => {
+      if (!item.perms || item.perms.length === 0) return true;
+      return hasAnyPermission(user, item.perms);
+    };
+
+    return navSections
+      .map((section) => {
+        if (section.label.toUpperCase() === 'ACCOUNT') return section;
+        const filteredItems = section.items
+          .map((item) => {
+            if (item.children) {
+              const children = item.children.filter(canSee);
+              return children.length > 0 ? { ...item, children } : null;
+            }
+            return canSee(item) ? item : null;
+          })
+          .filter(Boolean);
+        return { ...section, items: filteredItems };
+      })
+      .filter((section) => section.label.toUpperCase() === 'ACCOUNT' || section.items.length > 0);
+  }, [user]);
+
+  const flatItems = visibleSections.flatMap(s => s.items).flatMap(item =>
     item.children
       ? item.children.map(c => ({ ...c, icon: item.icon, color: item.color, bg: item.bg }))
       : [item]
@@ -387,7 +411,7 @@ const Sidebar = ({ open, desktopOpen = true, mobileOpen = false, onClose, onTogg
             </ul>
           </div>
         ) : (
-          navSections.map((section, si) => {
+          visibleSections.map((section, si) => {
             const isSectionOpen = !!search.trim() || openSection === section.label;
             return (
               <div key={si} className="mb-3">

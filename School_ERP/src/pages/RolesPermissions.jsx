@@ -952,6 +952,11 @@ export default function RolesPermissions() {
         return next;
       });
 
+      try {
+        const { emitPermissionSyncBroadcast } = await import('../utils/permissions');
+        emitPermissionSyncBroadcast({ scope: 'school', roleId: activeMatrixRole._id || activeMatrixRole.id });
+      } catch (_) {}
+
       Swal.fire({
         icon: "success",
         title: "Matrix Privileges Saved!",
@@ -1310,6 +1315,11 @@ export default function RolesPermissions() {
         try { localStorage.setItem('sms_school_roles_cache', JSON.stringify(updated)); } catch(e){}
         return updated;
       });
+
+      try {
+        const { emitPermissionSyncBroadcast } = await import('../utils/permissions');
+        emitPermissionSyncBroadcast({ scope: 'school', userId: userToChangeRole._id, roleId: newSelectedRoleId });
+      } catch (_) {}
 
       Swal.fire({
         icon: 'success',

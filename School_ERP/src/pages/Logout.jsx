@@ -1,15 +1,12 @@
 import React, { useEffect } from 'react';
 import { Loader2 } from 'lucide-react';
+import { clearAllAuthCaches } from '../utils/permissions';
 
 const Logout = () => {
   useEffect(() => {
-    // Clear everything
-    sessionStorage.clear();
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
-    localStorage.removeItem('schoolId');
-    localStorage.removeItem('schoolName');
-    
+    clearAllAuthCaches(['sms_school_roles_cache', 'sms_school_role_users_cache']);
+    try { sessionStorage.clear(); } catch (_) {}
+
     // Hard refresh into login
     setTimeout(() => {
       window.location.href = '/login';

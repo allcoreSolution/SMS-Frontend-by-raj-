@@ -2,16 +2,31 @@ import React from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 
 const ProtectedRoute = () => {
-  const token = sessionStorage.getItem('token');
-  const user = sessionStorage.getItem('user');
   const location = useLocation();
+  const token = sessionStorage.getItem('token') || localStorage.getItem('token');
+  const user = sessionStorage.getItem('user') || localStorage.getItem('user');
 
-  if (!token || !user) {
-    // Redirect them to the /login page, but save the current location they were trying to go to
+  let parsedUser = null;
+  if (user) {
+    try {
+      parsedUser = JSON.parse(user);
+    } catch {
+      parsedUser = null;
+    }
+  }
+
+  if (!token || !parsedUser) {
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
-  // If there is a valid token, render the child routes
+  // Restore sessionStorage seamlessly on browser refresh/new tab
+  if (!sessionStorage.getItem('token')) {
+    try {
+      sessionStorage.setItem('token', token);
+      sessionStorage.setItem('user', JSON.stringify(parsedUser));
+    } catch (_) {}
+  }
+
   return <Outlet />;
 };
 

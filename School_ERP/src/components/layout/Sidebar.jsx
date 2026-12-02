@@ -1,5 +1,12 @@
 import { useState, useEffect } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
+import {
+  getActiveUser,
+  getUserRoleName,
+  hasAnyPermission,
+  isFullAdmin,
+  normalizePermissions
+} from "../../utils/permissions";
 import { 
   Search, 
   LayoutDashboard, 
@@ -104,16 +111,13 @@ const Sidebar = ({ isCollapsed }) => {
     return (parts[0][0] + parts[1][0] + parts[2][0]).toUpperCase();
   };
 
-  const userRole = userData?.role || 'Admin';
-  const userRoleName = typeof userRole === 'object' ? (userRole?.name || 'Staff') : (userData?.roleName || userRole || 'Admin');
-  const userPermissions = Array.isArray(userData?.permissions) 
-    ? userData.permissions 
-    : (Array.isArray(userData?.role?.permissions) ? userData.role.permissions : []);
+  const userRoleName = getUserRoleName(userData) || 'Staff';
+  const userPermissions = normalizePermissions(userData);
 
   useEffect(() => {
     const handleStorage = () => {
       try {
-        const u = JSON.parse(localStorage.getItem('user') || '{}');
+        const u = getActiveUser() || {};
         setUserData(u);
         const savedSchool = JSON.parse(localStorage.getItem('schoolInfo') || '{}');
         const sName = localStorage.getItem('schoolName') || u.schoolName || u.school?.name || u.tenant?.name || savedSchool.name || 'ALL CORE SOLUTION';
@@ -125,31 +129,22 @@ const Sidebar = ({ isCollapsed }) => {
     window.addEventListener('storage', handleStorage);
     window.addEventListener('school_profile_updated', handleStorage);
     window.addEventListener('user_profile_updated', handleStorage);
+    window.addEventListener('permissions_updated', handleStorage);
     return () => {
       window.removeEventListener('storage', handleStorage);
       window.removeEventListener('school_profile_updated', handleStorage);
       window.removeEventListener('user_profile_updated', handleStorage);
+      window.removeEventListener('permissions_updated', handleStorage);
     };
   }, []);
 
-  const isSuperAdmin = userPermissions.includes('*') || 
-                       userPermissions.includes('all') || 
-                       userRoleName.toLowerCase() === 'admin' || 
-                       userRoleName.toLowerCase() === 'superadmin' || 
-                       userRoleName.toLowerCase() === 'super admin';
+  const isSuperAdmin = isFullAdmin(userData);
 
   const hasPermission = (requiredKeys) => {
     if (isSuperAdmin) return true;
     if (!requiredKeys || requiredKeys.length === 0) return true;
-    if (!Array.isArray(requiredKeys)) requiredKeys = [requiredKeys];
-
-    return requiredKeys.some(key => {
-      if (userPermissions.includes(key)) return true;
-      const [module] = key.split('.');
-      if (userPermissions.includes(module) || userPermissions.includes(`${module}.*`)) return true;
-      if (userPermissions.some(p => p.startsWith(module + '.') || p === module)) return true;
-      return false;
-    });
+    const list = Array.isArray(requiredKeys) ? requiredKeys : [requiredKeys];
+    return hasAnyPermission(userData, list);
   };
 
   const showRolePermissionsModal = () => {
@@ -739,10 +734,21 @@ const Sidebar = ({ isCollapsed }) => {
 
   const filterByPermission = (items) => {
     if (isSuperAdmin) return items;
-    return items.filter(item => {
-      if (!item.permissions || item.permissions.length === 0) return true;
-      return hasPermission(item.permissions);
-    });
+    return items
+      .map(item => {
+        if (item.children && item.children.length > 0) {
+          const allowedChildren = item.children.filter(c => {
+            const cPerms = c.permissions || item.permissions;
+            if (!cPerms || cPerms.length === 0) return true;
+            return hasPermission(cPerms);
+          });
+          if (allowedChildren.length === 0) return null;
+          return { ...item, children: allowedChildren };
+        }
+        if (!item.permissions || item.permissions.length === 0) return item;
+        return hasPermission(item.permissions) ? item : null;
+      })
+      .filter(Boolean);
   };
 
   const filterItems = (items) => {

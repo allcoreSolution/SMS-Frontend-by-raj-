@@ -1,5 +1,11 @@
 import axiosInstance from './axios';
 import branchLocalDb from './branchLocalDb';
+import { clearAllAuthCaches, configurePanelAuthStorage } from '../utils/permissions';
+
+configurePanelAuthStorage({
+  userKeys: ['branch_admin_user'],
+  tokenKeys: ['branch_admin_token']
+});
 
 export const authService = {
   login: async (credentials = {}) => {
@@ -8,6 +14,7 @@ export const authService = {
 
     // Attempt real backend authentication first
     try {
+      clearAllAuthCaches();
       const response = await axiosInstance.post('/auth/login', {
         email: identifier,
         username: identifier,
@@ -17,10 +24,22 @@ export const authService = {
       if (response.data?.success && response.data?.data?.token) {
         const userData = response.data.data;
         const token = userData.token;
+        const roleName = typeof userData.role === 'object' ? (userData.role?.name || userData.roleName) : (userData.roleName || userData.role || 'Branch Admin');
+        const permissions = Array.isArray(userData.permissions)
+          ? userData.permissions
+          : (Array.isArray(userData.role?.permissions) ? userData.role.permissions : []);
+        const scope = userData.roleScope || userData.scope || userData.role?.scope || 'branch';
+
         const user = {
           name: userData.firstName ? `${userData.firstName} ${userData.lastName || ''}`.trim() : (userData.username || 'Branch General Manager'),
           email: userData.email,
-          role: typeof userData.role === 'object' ? userData.role?.name : userData.role || 'Branch Admin',
+          role: roleName,
+          roleName,
+          roleDetails: userData.roleDetails || (typeof userData.role === 'object' ? userData.role : null),
+          scope,
+          roleScope: scope,
+          permissions,
+          tenant: userData.tenant,
           token,
           _id: userData._id,
         };
@@ -52,6 +71,9 @@ export const authService = {
           name: 'Branch General Manager',
           email: identifier,
           role: 'Branch Admin',
+          roleName: 'Branch Admin',
+          scope: 'branch',
+          permissions: ['all'],
           token: 'demo_token_branch_admin_' + Date.now(),
         };
         sessionStorage.setItem('branch_admin_token', user.token);
@@ -77,11 +99,7 @@ export const authService = {
   },
 
   logout: () => {
-    sessionStorage.removeItem('branch_admin_token');
-    sessionStorage.removeItem('branch_admin_user');
-    localStorage.removeItem('branch_admin_token');
-    localStorage.removeItem('token');
-    localStorage.removeItem('branch_admin_user');
+    clearAllAuthCaches(['token']);
   },
 
   getCurrentUser: () => {

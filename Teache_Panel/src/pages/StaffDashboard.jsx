@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import { hasAnyPermission } from '../utils/permissions';
 import { 
   Building2, 
   Calendar, 
@@ -63,9 +64,11 @@ export default function StaffDashboard() {
       } catch (_) {}
     };
     window.addEventListener('user_profile_updated', refreshUser);
+    window.addEventListener('permissions_updated', refreshUser);
     window.addEventListener('storage', refreshUser);
     return () => {
       window.removeEventListener('user_profile_updated', refreshUser);
+      window.removeEventListener('permissions_updated', refreshUser);
       window.removeEventListener('storage', refreshUser);
     };
   }, []);
@@ -123,15 +126,8 @@ export default function StaffDashboard() {
   };
 
   const hasStaffPerm = (keys) => {
-    if (staffPermissions.includes('all') || staffPermissions.includes('*')) return true;
-    if (!Array.isArray(keys)) keys = [keys];
-    return keys.some(k => {
-      if (staffPermissions.includes(k)) return true;
-      const mod = k.split('.')[0];
-      if (staffPermissions.includes(mod) || staffPermissions.includes(`${mod}.*`)) return true;
-      if (staffPermissions.some(p => p.startsWith(mod + '.') || p === mod)) return true;
-      return false;
-    });
+    const list = Array.isArray(keys) ? keys : [keys];
+    return hasAnyPermission(staffUser, list);
   };
 
   const dynamicPermServices = [

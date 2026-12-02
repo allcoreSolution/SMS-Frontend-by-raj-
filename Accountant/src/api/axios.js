@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { clearAllAuthCaches } from '../utils/permissions';
 
 const getApiUrl = () => {
   if (typeof window !== 'undefined') {
@@ -58,8 +59,7 @@ axiosInstance.interceptors.response.use(
       }
     }
     if (error.response && error.response.status === 401) {
-      localStorage.removeItem('accountant_token');
-      localStorage.removeItem('accountant_user');
+      clearAllAuthCaches(['user', 'token']);
       if (typeof window !== 'undefined' && !window.location.pathname.includes('/login')) {
         window.location.href = '/login';
       }

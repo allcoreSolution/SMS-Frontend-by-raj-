@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { accountantService } from '../api/accountantService';
 import Swal from 'sweetalert2';
+import PermissionGuard from '../components/PermissionGuard';
 
 const ToolbarButton = ({ label, icon: Icon, onClick }) => (
   <button 
@@ -231,12 +232,14 @@ const FeeGroups = () => {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <button 
-            onClick={() => setShowModal(true)} 
-            className="flex items-center gap-1.5 px-4 py-1.5 rounded-[3px] bg-[#00a65a] hover:bg-[#008d4c] text-white font-semibold text-[13px] shadow-xs transition-colors"
-          >
-            <Plus className="w-4 h-4" /> Add Fee Group
-          </button>
+          <PermissionGuard module="fees" action="create" inline>
+            <button 
+              onClick={() => setShowModal(true)} 
+              className="flex items-center gap-1.5 px-4 py-1.5 rounded-[3px] bg-[#00a65a] hover:bg-[#008d4c] text-white font-semibold text-[13px] shadow-xs transition-colors"
+            >
+              <Plus className="w-4 h-4" /> Add Fee Group
+            </button>
+          </PermissionGuard>
           <button 
             onClick={fetchGroups} 
             title="Refresh"
@@ -417,20 +420,24 @@ const FeeGroups = () => {
                         >
                           <FileText className="w-4 h-4" />
                         </button>
-                        <button 
-                          onClick={() => openEdit(group)}
-                          title="Edit Group"
-                          className="text-gray-500 hover:text-[#3c8dbc] hover:bg-blue-50 p-1.5 rounded transition-colors"
-                        >
-                          <Edit className="w-4 h-4" />
-                        </button>
-                        <button 
-                          onClick={() => handleDelete(group.id || group._id)} 
-                          title="Delete Group"
-                          className="text-gray-500 hover:text-[#d9534f] hover:bg-red-50 p-1.5 rounded transition-colors"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
+                        <PermissionGuard module="fees" action="edit" inline>
+                          <button 
+                            onClick={() => openEdit(group)}
+                            title="Edit Group"
+                            className="text-gray-500 hover:text-[#3c8dbc] hover:bg-blue-50 p-1.5 rounded transition-colors"
+                          >
+                            <Edit className="w-4 h-4" />
+                          </button>
+                        </PermissionGuard>
+                        <PermissionGuard module="fees" action="delete" inline>
+                          <button 
+                            onClick={() => handleDelete(group.id || group._id)} 
+                            title="Delete Group"
+                            className="text-gray-500 hover:text-[#d9534f] hover:bg-red-50 p-1.5 rounded transition-colors"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </PermissionGuard>
                       </div>
                     </td>
                   </tr>

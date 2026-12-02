@@ -10,6 +10,13 @@ import {
 } from 'lucide-react';
 import { useSidebar } from '../context/SidebarContext';
 import { useLanguage } from '../context/LanguageContext';
+import {
+  clearAllAuthCaches,
+  getActiveUser,
+  getUserRoleName,
+  hasAnyPermission,
+  normalizePermissions
+} from '../utils/permissions';
 
 // Reusable Collapsible Submenu with smooth toggle open & close support
 const CollapsibleSubMenu = ({ 
@@ -245,14 +252,13 @@ const Sidebar = () => {
     return (parts[0][0] + parts[1][0] + parts[2][0]).toUpperCase();
   };
 
-  const userRole = userData?.role || 'Teacher';
-  const userRoleName = userData?.roleName || userRole;
-  const userPermissions = Array.isArray(userData?.permissions) ? userData.permissions : [];
+  const userRoleName = getUserRoleName(userData) || 'Teacher';
+  const userPermissions = normalizePermissions(userData);
 
   useEffect(() => {
     const handleStorage = () => {
       try {
-        const u = JSON.parse(localStorage.getItem('user') || '{}');
+        const u = getActiveUser() || {};
         setUserData(u);
         const savedSchool = JSON.parse(localStorage.getItem('schoolInfo') || '{}');
         const sName = localStorage.getItem('schoolName') || u.schoolName || u.school?.name || u.tenant?.name || savedSchool.name || 'School Campus';
@@ -264,43 +270,20 @@ const Sidebar = () => {
     window.addEventListener('storage', handleStorage);
     window.addEventListener('school_profile_updated', handleStorage);
     window.addEventListener('user_profile_updated', handleStorage);
+    window.addEventListener('permissions_updated', handleStorage);
     return () => {
       window.removeEventListener('storage', handleStorage);
       window.removeEventListener('school_profile_updated', handleStorage);
       window.removeEventListener('user_profile_updated', handleStorage);
+      window.removeEventListener('permissions_updated', handleStorage);
     };
   }, []);
 
-  // Universal dynamic permission evaluator
+  // Strict canonical dynamic permission evaluator (no unsafe empty-permissions fallback)
   const hasAccess = (requiredKeys = []) => {
-    if (userPermissions.includes('*') || userPermissions.includes('all')) return true;
-
-    if (!Array.isArray(requiredKeys)) requiredKeys = [requiredKeys];
-    if (requiredKeys.length === 0) return true;
-
-    const hasExplicitPerm = requiredKeys.some(key => {
-      if (userPermissions.includes(key)) return true;
-      const [module] = key.split('.');
-      if (userPermissions.includes(module) || userPermissions.includes(`${module}.*`)) return true;
-      if (userPermissions.some(p => p.startsWith(module + '.') || p === module)) return true;
-      return false;
-    });
-
-    if (hasExplicitPerm) return true;
-
-    // Default Teacher fallback privileges ONLY when custom permissions haven't been configured
-    const isTeacher = String(userRoleName || '').toLowerCase().includes('teacher') || userRoleName === 'Faculty';
-    if (isTeacher && userPermissions.length === 0) {
-      const teacherDefaults = [
-        'academics', 'students', 'exams', 'online_exams', 'ptm', 
-        'lesson_plan', 'classwork', 'assignments', 'timetable', 'attendance'
-      ];
-      if (requiredKeys.some(k => teacherDefaults.some(td => k.includes(td)))) {
-        return true;
-      }
-    }
-
-    return false;
+    if (!requiredKeys || requiredKeys.length === 0) return true;
+    const list = Array.isArray(requiredKeys) ? requiredKeys : [requiredKeys];
+    return hasAnyPermission(userData, list);
   };
 
   const showRolePermissionsModal = () => {
@@ -672,8 +655,11 @@ const Sidebar = () => {
               <li>
                  <button 
                    onClick={() => {
-                     localStorage.clear();
-                     sessionStorage.clear();
+                     clearAllAuthCaches(['teacher_user_avatar']);
+                     try {
+                       localStorage.clear();
+                       sessionStorage.clear();
+                     } catch (_) {}
                      window.location.href = '/login';
                    }} 
                    className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 cursor-pointer"

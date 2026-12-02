@@ -3,6 +3,13 @@ import { Outlet } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import Header from './Header';
 import axiosInstance from '../api/axios';
+import { configurePanelAuthStorage } from '../utils/permissions';
+import { usePermissionSync } from '../hooks/usePermissionSync';
+
+configurePanelAuthStorage({
+  userKeys: ['accountant_user', 'user'],
+  tokenKeys: ['accountant_token', 'token']
+});
 
 const MainLayout = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(() => {
@@ -12,28 +19,18 @@ const MainLayout = () => {
     return true;
   });
 
-  // Sync latest role & permissions from backend on mount / focus
-  useEffect(() => {
-    const syncPermissions = async () => {
+  // Live RBAC permission sync from backend (/auth/me + BroadcastChannel + focus)
+  usePermissionSync(axiosInstance, {
+    userKey: 'accountant_user',
+    tokenKey: 'accountant_token',
+    mirrorToSession: true,
+    onUserUpdated: (merged) => {
       try {
-        const token = sessionStorage.getItem('accountant_token') || localStorage.getItem('accountant_token') || sessionStorage.getItem('token') || localStorage.getItem('token');
-        if (!token || token.startsWith('demo') || token.startsWith('offline')) return;
-        const res = await axiosInstance.get('/auth/me');
-        if (res.data?.success && res.data.data) {
-          const fresh = res.data.data;
-          const prev = JSON.parse(sessionStorage.getItem('accountant_user') || localStorage.getItem('accountant_user') || localStorage.getItem('user') || '{}');
-          const merged = { ...prev, ...fresh };
-          sessionStorage.setItem('accountant_user', JSON.stringify(merged));
-          localStorage.setItem('accountant_user', JSON.stringify(merged));
-          localStorage.setItem('user', JSON.stringify(merged));
-          window.dispatchEvent(new Event('accountant_profile_updated'));
-        }
+        localStorage.setItem('user', JSON.stringify(merged));
+        window.dispatchEvent(new Event('accountant_profile_updated'));
       } catch (_) {}
-    };
-    syncPermissions();
-    window.addEventListener('focus', syncPermissions);
-    return () => window.removeEventListener('focus', syncPermissions);
-  }, []);
+    }
+  });
 
   return (
     <div className="flex h-screen bg-[#f4f6f9] overflow-hidden">

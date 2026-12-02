@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { accountantService } from '../api/accountantService';
 import Swal from 'sweetalert2';
+import PermissionGuard from '../components/PermissionGuard';
 
 const ACCOUNTS_NAV_TABS = [
   { label: 'Dashboard', icon: Gauge, path: '/accounts/dashboard' },
@@ -318,12 +319,14 @@ const Income = () => {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <button 
-            onClick={handleOpenAdd}
-            className="flex items-center gap-1.5 px-4 py-1.5 rounded-[3px] bg-[#00a65a] hover:bg-[#008d4c] text-white font-semibold text-[13px] shadow-xs transition-colors"
-          >
-            <Plus className="w-4 h-4" /> Add Income
-          </button>
+          <PermissionGuard module="accounts" action="create" inline>
+            <button 
+              onClick={handleOpenAdd}
+              className="flex items-center gap-1.5 px-4 py-1.5 rounded-[3px] bg-[#00a65a] hover:bg-[#008d4c] text-white font-semibold text-[13px] shadow-xs transition-colors"
+            >
+              <Plus className="w-4 h-4" /> Add Income
+            </button>
+          </PermissionGuard>
           <button 
             onClick={loadData} 
             title="Refresh Data"
@@ -530,20 +533,24 @@ const Income = () => {
                         >
                           <Eye className="w-4 h-4" />
                         </button>
-                        <button 
-                          onClick={() => handleOpenEdit(inc)}
-                          title="Edit Entry"
-                          className="text-gray-500 hover:text-[#3c8dbc] hover:bg-blue-50 p-1.5 rounded transition-colors"
-                        >
-                          <Edit className="w-4 h-4" />
-                        </button>
-                        <button 
-                          onClick={() => handleDelete(inc.id, inc.invoiceNo)}
-                          title="Delete Entry"
-                          className="text-gray-500 hover:text-[#d9534f] hover:bg-red-50 p-1.5 rounded transition-colors"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
+                        <PermissionGuard module="accounts" action="edit" inline>
+                          <button 
+                            onClick={() => handleOpenEdit(inc)}
+                            title="Edit Entry"
+                            className="text-gray-500 hover:text-[#3c8dbc] hover:bg-blue-50 p-1.5 rounded transition-colors"
+                          >
+                            <Edit className="w-4 h-4" />
+                          </button>
+                        </PermissionGuard>
+                        <PermissionGuard module="accounts" action="delete" inline>
+                          <button 
+                            onClick={() => handleDelete(inc.id, inc.invoiceNo)}
+                            title="Delete Entry"
+                            className="text-gray-500 hover:text-[#d9534f] hover:bg-red-50 p-1.5 rounded transition-colors"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </PermissionGuard>
                       </div>
                     </td>
                   </tr>

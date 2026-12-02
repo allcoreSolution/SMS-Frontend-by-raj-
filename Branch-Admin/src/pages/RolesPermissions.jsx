@@ -516,6 +516,11 @@ export default function RolesPermissions() {
         return r;
       }));
 
+      try {
+        const { emitPermissionSyncBroadcast } = await import('../utils/permissions');
+        emitPermissionSyncBroadcast({ scope: 'branch', roleId });
+      } catch (_) {}
+
       Swal.fire({
         icon: "success",
         title: "Matrix Privileges Saved!",
@@ -582,7 +587,7 @@ export default function RolesPermissions() {
         } else if (roleFormPreset === "readonly") {
           initialPerms = BRANCH_PERMISSION_MODULES.map(m => `${m.key}.view`);
         } else {
-          initialPerms = ["overview.view", "branches.view"];
+          initialPerms = [];
         }
 
         const res = await branchAdminService.createRole({
@@ -596,6 +601,11 @@ export default function RolesPermissions() {
         setRoles(prev => [...prev, newRole]);
         setSelectedMatrixRoleId(newRole.id || newRole._id);
         setActiveTab("matrix");
+
+        try {
+          const { emitPermissionSyncBroadcast } = await import('../utils/permissions');
+          emitPermissionSyncBroadcast({ scope: 'branch', roleId: newRole.id || newRole._id });
+        } catch (_) {}
 
         Swal.fire({
           icon: 'success',
@@ -783,6 +793,11 @@ export default function RolesPermissions() {
         }
         return u;
       }));
+
+      try {
+        const { emitPermissionSyncBroadcast } = await import('../utils/permissions');
+        emitPermissionSyncBroadcast({ scope: 'branch', userId: userToChangeRole.id || userToChangeRole._id, roleId: newSelectedRoleId });
+      } catch (_) {}
 
       Swal.fire({
         icon: 'success',
