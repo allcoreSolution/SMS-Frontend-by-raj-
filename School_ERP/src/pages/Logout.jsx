@@ -4,7 +4,19 @@ import { clearAllAuthCaches } from '../utils/permissions';
 
 const Logout = () => {
   useEffect(() => {
-    clearAllAuthCaches(['sms_school_roles_cache', 'sms_school_role_users_cache']);
+    clearAllAuthCaches([
+      'sms_school_roles_cache',
+      'sms_school_role_users_cache',
+      'school_erp_custom_name',
+      'school_erp_user_avatar',
+      'superadmin_user_avatar',
+      'user_avatar',
+      'accountant_user_avatar',
+      'school_erp_profile_docs',
+      'schoolInfo',
+      'schoolLogo',
+      'schoolShortName'
+    ]);
     try { sessionStorage.clear(); } catch (_) {}
 
     // Hard refresh into login

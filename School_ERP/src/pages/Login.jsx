@@ -7,6 +7,25 @@ import {
 } from 'lucide-react';
 import Swal from 'sweetalert2';
 import schoolHeroImg from '../assets/school_erp_login_hero.png';
+import { clearAllAuthCaches } from '../utils/permissions';
+
+const clearStaleProfileState = () => {
+  clearAllAuthCaches([
+    'school_erp_custom_name',
+    'school_erp_user_avatar',
+    'superadmin_user_avatar',
+    'user_avatar',
+    'accountant_user_avatar',
+    'school_erp_profile_docs',
+    'schoolInfo',
+    'schoolLogo',
+    'schoolShortName',
+    'school_locked',
+    'school_lock_message',
+    'sms_school_roles_cache',
+    'sms_school_role_users_cache'
+  ]);
+};
 
 const Login = () => {
   const navigate = useNavigate();
@@ -45,6 +64,7 @@ const Login = () => {
         } catch (_) {}
       }
 
+      clearStaleProfileState();
       sessionStorage.setItem('token', impToken);
       sessionStorage.setItem('user', JSON.stringify(parsedUser));
       localStorage.setItem('token', impToken);
@@ -52,6 +72,9 @@ const Login = () => {
       localStorage.setItem('schoolId', impSchoolId);
       localStorage.setItem('schoolName', impSchoolName);
       localStorage.setItem('is_impersonated', 'true');
+      localStorage.setItem('schoolInfo', JSON.stringify({ name: impSchoolName }));
+      window.dispatchEvent(new Event('school_profile_updated'));
+      window.dispatchEvent(new Event('user_profile_updated'));
 
       // Clear query string and redirect to School ERP dashboard
       window.history.replaceState({}, document.title, window.location.pathname);
@@ -121,13 +144,16 @@ const Login = () => {
       });
 
       if (res.data?.success) {
+        clearStaleProfileState();
         sessionStorage.setItem('token', res.data.data.token);
         sessionStorage.setItem('user', JSON.stringify(res.data.data));
         localStorage.setItem('token', res.data.data.token);
         localStorage.setItem('user', JSON.stringify(res.data.data));
 
-        let resolvedSchoolId = res.data.data.tenant?._id || res.data.data.tenantId || null;
-        let resolvedSchoolName = res.data.data.tenant?.schoolName || res.data.data.schoolName || null;
+        let resolvedSchoolId = res.data.data.tenant?._id || res.data.data.tenantId || (typeof res.data.data.tenant === 'string' ? res.data.data.tenant : null);
+        let resolvedSchoolName = res.data.data.tenant?.schoolName || res.data.data.school?.name || res.data.data.schoolName || null;
+        const resolvedSchoolLogo = res.data.data.schoolLogo || res.data.data.school?.logo || res.data.data.tenant?.logoUrl || '';
+        const resolvedSchoolShort = res.data.data.schoolShortName || res.data.data.school?.shortName || res.data.data.tenant?.subdomain || '';
 
         if (!resolvedSchoolId) {
           try {
@@ -147,12 +173,22 @@ const Login = () => {
         } else {
           localStorage.removeItem('schoolId');
         }
-        localStorage.setItem('schoolName', resolvedSchoolName || 'ALL CORE SOLUTION');
+        const finalSchoolName = resolvedSchoolName || 'ALL CORE SOLUTION';
+        localStorage.setItem('schoolName', finalSchoolName);
+        if (resolvedSchoolLogo) localStorage.setItem('schoolLogo', resolvedSchoolLogo);
+        if (resolvedSchoolShort) localStorage.setItem('schoolShortName', resolvedSchoolShort);
+        localStorage.setItem('schoolInfo', JSON.stringify({
+          name: finalSchoolName,
+          shortName: resolvedSchoolShort,
+          logo: resolvedSchoolLogo
+        }));
+        window.dispatchEvent(new Event('school_profile_updated'));
+        window.dispatchEvent(new Event('user_profile_updated'));
 
         Swal.fire({
           icon: 'success',
           title: 'Access Granted',
-          text: 'Welcome to ALL CORE SOLUTION School ERP',
+          text: `Welcome to ${finalSchoolName}`,
           toast: true,
           position: 'top-end',
           showConfirmButton: false,

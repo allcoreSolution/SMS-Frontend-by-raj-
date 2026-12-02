@@ -97,22 +97,29 @@ export const isDemoAvatar = (url) => {
          lower.includes('dummy');
 };
 
+const getActiveUserKey = () => {
+  try {
+    const raw = sessionStorage.getItem('user') || localStorage.getItem('user');
+    if (raw) {
+      const u = JSON.parse(raw);
+      return String(u._id || u.id || u.email || u.username || 'guest').toLowerCase();
+    }
+  } catch (_) {}
+  return 'guest';
+};
+
 export const getPersistentAvatar = () => {
   try {
-    const keys = [
-      'school_erp_user_avatar',
-      'superadmin_user_avatar',
-      'user_avatar',
-      'accountant_user_avatar'
-    ];
-    for (const key of keys) {
-      const val = localStorage.getItem(key);
-      if (val && !isDemoAvatar(val)) return val;
+    const raw = sessionStorage.getItem('user') || localStorage.getItem('user');
+    if (raw) {
+      const u = JSON.parse(raw);
+      if (u?.avatar && !isDemoAvatar(u.avatar)) return u.avatar;
+      const userKey = String(u?._id || u?.id || u?.email || u?.username || '').toLowerCase();
+      if (userKey) {
+        const scopedVal = localStorage.getItem(`school_erp_user_avatar_${userKey}`);
+        if (scopedVal && !isDemoAvatar(scopedVal)) return scopedVal;
+      }
     }
-    const u = JSON.parse(localStorage.getItem('user') || '{}');
-    if (u?.avatar && !isDemoAvatar(u.avatar)) return u.avatar;
-    const sa = JSON.parse(localStorage.getItem('sa_user') || '{}');
-    if (sa?.avatar && !isDemoAvatar(sa.avatar)) return sa.avatar;
   } catch (e) {}
   return '';
 };
@@ -124,27 +131,28 @@ export default function MyProfile() {
 
   const getInitialProfile = () => {
     try {
-      const u = JSON.parse(localStorage.getItem('user') || '{}');
+      const raw = sessionStorage.getItem('user') || localStorage.getItem('user');
+      const u = raw ? JSON.parse(raw) : {};
       const persistentAvatar = getPersistentAvatar();
-      const customName = localStorage.getItem('school_erp_custom_name');
-      const name = (customName || u.name || `${u.firstName || ''} ${u.lastName || ''}`.trim() || u.username || 'Super Admin').trim();
+      const name = (u.name || `${u.firstName || ''} ${u.lastName || ''}`.trim() || u.username || '').trim();
       const parts = name.split(/\s+/).filter(Boolean);
+      const tenantObj = typeof u.tenant === 'object' ? u.tenant : null;
       return {
-        firstName: u.firstName || parts[0] || 'Super',
-        lastName: u.lastName || parts.slice(1).join(' ') || 'Admin',
-        username: u.username || 'admin',
-        email: u.email || 'ryadavy498@gmail.com',
-        phone: u.phone || '+91 9876543210',
+        firstName: u.firstName || parts[0] || '',
+        lastName: u.lastName || parts.slice(1).join(' ') || '',
+        username: u.username || '',
+        email: u.email || '',
+        phone: u.phone || tenantObj?.phone || '',
         avatar: persistentAvatar,
-        bio: u.bio || 'Principal & Chief Administrator overseeing academic programs, institutional accreditation, and school operations.',
-        designation: u.designation || 'Head of Institution / Principal',
-        department: u.department || 'Executive Administration',
-        address: u.address || 'Campus Main Block, Sector 4',
-        city: u.city || 'New Delhi',
-        state: u.state || 'Delhi',
-        postalCode: u.postalCode || '110001',
-        country: u.country || 'India',
-        role: u.role || 'SuperAdmin',
+        bio: u.bio || '',
+        designation: u.designation || '',
+        department: u.department || 'Administration',
+        address: u.address || tenantObj?.address || '',
+        city: u.city || tenantObj?.city || '',
+        state: u.state || tenantObj?.state || '',
+        postalCode: u.postalCode || tenantObj?.postalCode || '',
+        country: u.country || tenantObj?.country || 'India',
+        role: (typeof u.role === 'object' ? u.role?.name : u.role) || u.roleName || 'Admin',
         tenant: u.tenant || null,
         twoFactorEnabled: !!u.twoFactorEnabled,
         preferences: {
@@ -161,21 +169,21 @@ export default function MyProfile() {
       };
     } catch (e) {
       return {
-        firstName: 'Super',
-        lastName: 'Admin',
-        username: 'admin',
-        email: 'ryadavy498@gmail.com',
-        phone: '+91 9876543210',
+        firstName: '',
+        lastName: '',
+        username: '',
+        email: '',
+        phone: '',
         avatar: '',
-        bio: 'Principal & Chief Administrator',
-        designation: 'Principal',
+        bio: '',
+        designation: '',
         department: 'Administration',
-        address: 'Campus Block',
-        city: 'New Delhi',
-        state: 'Delhi',
-        postalCode: '110001',
+        address: '',
+        city: '',
+        state: '',
+        postalCode: '',
         country: 'India',
-        role: 'SuperAdmin',
+        role: 'Admin',
         tenant: null,
         twoFactorEnabled: false,
         preferences: {
@@ -204,10 +212,11 @@ export default function MyProfile() {
   // Edit Form Buffer
   const [formData, setFormData] = useState(getInitialProfile);
 
-  // Documents Vault State
+  // Documents Vault State (scoped per user/tenant)
+  const docsStorageKey = `school_erp_profile_docs_${getActiveUserKey()}`;
   const [documents, setDocuments] = useState(() => {
     try {
-      const saved = localStorage.getItem('school_erp_profile_docs');
+      const saved = localStorage.getItem(docsStorageKey);
       if (saved) return JSON.parse(saved);
     } catch (e) {}
     return defaultSchoolDocuments;
@@ -226,9 +235,9 @@ export default function MyProfile() {
 
   useEffect(() => {
     try {
-      localStorage.setItem('school_erp_profile_docs', JSON.stringify(documents));
+      localStorage.setItem(docsStorageKey, JSON.stringify(documents));
     } catch (e) {}
-  }, [documents]);
+  }, [documents, docsStorageKey]);
 
   const handleUploadDocument = (e) => {
     if (e) e.preventDefault();
@@ -349,58 +358,42 @@ export default function MyProfile() {
     try {
       const res = await profileService.getProfile();
       if (res && res.success && res.data) {
-        const persistentAvatar = getPersistentAvatar();
-        const customName = localStorage.getItem('school_erp_custom_name');
-        
-        // Preserve any existing real avatar if backend returns empty or demo
         const backendAv = res.data.avatar && !isDemoAvatar(res.data.avatar) ? res.data.avatar : '';
-        const finalAvatar = backendAv || persistentAvatar || profile.avatar || '';
-        
         const mergedData = {
           ...res.data,
-          avatar: finalAvatar
+          avatar: backendAv
         };
-
-        if (customName) {
-          const parts = customName.split(/\s+/).filter(Boolean);
-          mergedData.firstName = parts[0] || mergedData.firstName;
-          mergedData.lastName = parts.slice(1).join(' ') || mergedData.lastName;
-        } else {
-          // If local name is "Super Admin" and backend is default fallback "Admin SuperAdmin", keep friendly "Super Admin"
-          try {
-            const currentLocal = JSON.parse(localStorage.getItem('user') || '{}');
-            if (currentLocal.name === 'Super Admin' && res.data.firstName === 'Admin' && res.data.lastName === 'SuperAdmin') {
-              mergedData.firstName = 'Super';
-              mergedData.lastName = 'Admin';
-            }
-          } catch (_) {}
-        }
 
         setProfile(mergedData);
         setFormData(mergedData);
 
-        // Keep persistent avatar synced in localStorage
-        if (finalAvatar) {
-          localStorage.setItem('school_erp_user_avatar', finalAvatar);
-          localStorage.setItem('superadmin_user_avatar', finalAvatar);
-          localStorage.setItem('user_avatar', finalAvatar);
+        const userKey = String(res.data._id || res.data.email || res.data.username || '').toLowerCase();
+        if (userKey && backendAv) {
+          localStorage.setItem(`school_erp_user_avatar_${userKey}`, backendAv);
         }
 
-        // Sync basic info to local storage for Header & Top bar
+        // Sync basic info to local storage for Header & Top bar strictly for the logged-in user
         try {
-          const currentLocal = JSON.parse(localStorage.getItem('user') || '{}');
+          const currentLocal = JSON.parse(sessionStorage.getItem('user') || localStorage.getItem('user') || '{}');
           const updatedLocal = {
             ...currentLocal,
-            name: `${mergedData.firstName} ${mergedData.lastName}`.trim(),
+            name: `${mergedData.firstName || ''} ${mergedData.lastName || ''}`.trim() || mergedData.username,
             firstName: mergedData.firstName,
             lastName: mergedData.lastName,
             username: mergedData.username,
             email: mergedData.email,
-            avatar: finalAvatar || currentLocal.avatar || '',
-            role: mergedData.role || currentLocal.role
+            avatar: backendAv,
+            role: mergedData.role || currentLocal.role,
+            tenant: mergedData.tenant || currentLocal.tenant
           };
-          localStorage.setItem('user', JSON.stringify(updatedLocal));
+          const serialized = JSON.stringify(updatedLocal);
+          localStorage.setItem('user', serialized);
+          sessionStorage.setItem('user', serialized);
+          if (mergedData.tenant?.schoolName) {
+            localStorage.setItem('schoolName', mergedData.tenant.schoolName);
+          }
           window.dispatchEvent(new CustomEvent('user_profile_updated', { detail: updatedLocal }));
+          window.dispatchEvent(new Event('school_profile_updated'));
         } catch (e) {
           console.error('LocalStorage sync error:', e);
         }
@@ -444,13 +437,11 @@ export default function MyProfile() {
     setIsEditing(false);
 
     try {
-      localStorage.setItem('school_erp_custom_name', newFullName);
-      if (updatedProfile.avatar) {
-        localStorage.setItem('school_erp_user_avatar', updatedProfile.avatar);
-        localStorage.setItem('superadmin_user_avatar', updatedProfile.avatar);
-        localStorage.setItem('user_avatar', updatedProfile.avatar);
+      const userKey = getActiveUserKey();
+      if (updatedProfile.avatar && userKey) {
+        localStorage.setItem(`school_erp_user_avatar_${userKey}`, updatedProfile.avatar);
       }
-      const currentLocal = JSON.parse(localStorage.getItem('user') || '{}');
+      const currentLocal = JSON.parse(sessionStorage.getItem('user') || localStorage.getItem('user') || '{}');
       const updatedLocal = {
         ...currentLocal,
         name: newFullName,
@@ -461,9 +452,10 @@ export default function MyProfile() {
         avatar: updatedProfile.avatar || currentLocal.avatar || '',
         role: formData.role || currentLocal.role
       };
-      localStorage.setItem('user', JSON.stringify(updatedLocal));
+      const serialized = JSON.stringify(updatedLocal);
+      localStorage.setItem('user', serialized);
+      sessionStorage.setItem('user', serialized);
       window.dispatchEvent(new CustomEvent('user_profile_updated', { detail: updatedLocal }));
-      window.dispatchEvent(new Event('accountant_profile_updated'));
       window.dispatchEvent(new Event('storage'));
     } catch (e) {}
 
@@ -518,23 +510,18 @@ export default function MyProfile() {
       setImgError(false);
 
       try {
-        localStorage.setItem('school_erp_user_avatar', base64Data);
-        localStorage.setItem('superadmin_user_avatar', base64Data);
-        localStorage.setItem('user_avatar', base64Data);
-        localStorage.setItem('accountant_user_avatar', base64Data);
-
-        const currentLocal = JSON.parse(localStorage.getItem('user') || '{}');
-        currentLocal.avatar = base64Data;
-        localStorage.setItem('user', JSON.stringify(currentLocal));
-
-        const saLocal = JSON.parse(localStorage.getItem('sa_user') || '{}');
-        if (saLocal) {
-          saLocal.avatar = base64Data;
-          localStorage.setItem('sa_user', JSON.stringify(saLocal));
+        const userKey = getActiveUserKey();
+        if (userKey) {
+          localStorage.setItem(`school_erp_user_avatar_${userKey}`, base64Data);
         }
 
+        const currentLocal = JSON.parse(sessionStorage.getItem('user') || localStorage.getItem('user') || '{}');
+        currentLocal.avatar = base64Data;
+        const serialized = JSON.stringify(currentLocal);
+        localStorage.setItem('user', serialized);
+        sessionStorage.setItem('user', serialized);
+
         window.dispatchEvent(new CustomEvent('user_profile_updated', { detail: currentLocal }));
-        window.dispatchEvent(new Event('accountant_profile_updated'));
         window.dispatchEvent(new Event('storage'));
       } catch (e) {}
 
@@ -577,23 +564,19 @@ export default function MyProfile() {
       setImgError(false);
 
       try {
-        localStorage.removeItem('school_erp_user_avatar');
-        localStorage.removeItem('superadmin_user_avatar');
-        localStorage.removeItem('user_avatar');
-        localStorage.removeItem('accountant_user_avatar');
-
-        const currentLocal = JSON.parse(localStorage.getItem('user') || '{}');
-        currentLocal.avatar = '';
-        localStorage.setItem('user', JSON.stringify(currentLocal));
-
-        const saLocal = JSON.parse(localStorage.getItem('sa_user') || '{}');
-        if (saLocal) {
-          saLocal.avatar = '';
-          localStorage.setItem('sa_user', JSON.stringify(saLocal));
+        const userKey = getActiveUserKey();
+        if (userKey) {
+          localStorage.removeItem(`school_erp_user_avatar_${userKey}`);
         }
+        localStorage.removeItem('school_erp_user_avatar');
+
+        const currentLocal = JSON.parse(sessionStorage.getItem('user') || localStorage.getItem('user') || '{}');
+        currentLocal.avatar = '';
+        const serialized = JSON.stringify(currentLocal);
+        localStorage.setItem('user', serialized);
+        sessionStorage.setItem('user', serialized);
 
         window.dispatchEvent(new CustomEvent('user_profile_updated', { detail: currentLocal }));
-        window.dispatchEvent(new Event('accountant_profile_updated'));
         window.dispatchEvent(new Event('storage'));
       } catch (e) {}
 

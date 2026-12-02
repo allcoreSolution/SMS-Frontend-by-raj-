@@ -58,21 +58,16 @@ export const isDemoAvatar = (url) => {
 
 const getPersistentAvatar = (fallbackUser) => {
   try {
-    const keys = [
-      'school_erp_user_avatar',
-      'superadmin_user_avatar',
-      'user_avatar',
-      'accountant_user_avatar'
-    ];
-    for (const key of keys) {
-      const val = localStorage.getItem(key);
-      if (val && !isDemoAvatar(val)) return val;
-    }
     if (fallbackUser?.avatar && !isDemoAvatar(fallbackUser.avatar)) return fallbackUser.avatar;
-    const u = JSON.parse(localStorage.getItem('user') || '{}');
+    const raw = sessionStorage.getItem('user') || localStorage.getItem('user');
+    const u = raw ? JSON.parse(raw) : {};
     if (u?.avatar && !isDemoAvatar(u.avatar)) return u.avatar;
-    const sa = JSON.parse(localStorage.getItem('sa_user') || '{}');
-    if (sa?.avatar && !isDemoAvatar(sa.avatar)) return sa.avatar;
+    const activeObj = fallbackUser && (fallbackUser._id || fallbackUser.email) ? fallbackUser : u;
+    const userKey = String(activeObj?._id || activeObj?.id || activeObj?.email || activeObj?.username || '').toLowerCase();
+    if (userKey) {
+      const scopedVal = localStorage.getItem(`school_erp_user_avatar_${userKey}`);
+      if (scopedVal && !isDemoAvatar(scopedVal)) return scopedVal;
+    }
   } catch (e) {}
   return '';
 };
@@ -95,12 +90,9 @@ const Header = ({ toggleSidebar }) => {
 
   const [currentUserData, setCurrentUserData] = useState(() => {
     try {
-      const u = JSON.parse(localStorage.getItem('user') || '{}');
+      const raw = sessionStorage.getItem('user') || localStorage.getItem('user');
+      const u = raw ? JSON.parse(raw) : {};
       const customAvatar = getPersistentAvatar(u);
-      const customName = localStorage.getItem('school_erp_custom_name');
-      if (customName) {
-        u.name = customName;
-      }
       u.avatar = customAvatar;
       return u;
     } catch (e) {
@@ -111,23 +103,20 @@ const Header = ({ toggleSidebar }) => {
   useEffect(() => {
     const handleProfileUpdate = (e) => {
       try {
-        const u = e?.detail || JSON.parse(localStorage.getItem('user') || '{}');
+        const raw = sessionStorage.getItem('user') || localStorage.getItem('user');
+        const u = e?.detail || (raw ? JSON.parse(raw) : {});
         const customAvatar = getPersistentAvatar(u);
-        const customName = localStorage.getItem('school_erp_custom_name');
-        if (customName) {
-          u.name = customName;
-        }
         u.avatar = customAvatar;
         setCurrentUserData({ ...u });
         setImgError(false);
       } catch (err) {}
     };
     window.addEventListener('user_profile_updated', handleProfileUpdate);
-    window.addEventListener('accountant_profile_updated', handleProfileUpdate);
+    window.addEventListener('permissions_updated', handleProfileUpdate);
     window.addEventListener('storage', handleProfileUpdate);
     return () => {
       window.removeEventListener('user_profile_updated', handleProfileUpdate);
-      window.removeEventListener('accountant_profile_updated', handleProfileUpdate);
+      window.removeEventListener('permissions_updated', handleProfileUpdate);
       window.removeEventListener('storage', handleProfileUpdate);
     };
   }, []);
@@ -287,12 +276,11 @@ const Header = ({ toggleSidebar }) => {
   const searchInputRef = useRef(null);
 
   const activeUser = currentUserData || {};
-  const customName = localStorage.getItem('school_erp_custom_name');
-  const displayName = customName || activeUser?.name || `${activeUser?.firstName || ''} ${activeUser?.lastName || ''}`.trim() || activeUser?.username || 'Super Admin';
-  const displayEmail = activeUser?.email || 'ryadavy498@gmail.com';
+  const displayName = activeUser?.name || `${activeUser?.firstName || ''} ${activeUser?.lastName || ''}`.trim() || activeUser?.username || 'School Admin';
+  const displayEmail = activeUser?.email || '';
   const userAvatar = getPersistentAvatar(activeUser);
   const initials = String(displayName).trim().split(/\s+/).filter(Boolean).map(n => n[0] || '').join('').substring(0, 2).toUpperCase() || 'SA';
-  const schoolName = activeSchool?.schoolName || activeUser?.tenant?.schoolName || (localStorage.getItem('schoolName') !== 'Greenwood International School' ? localStorage.getItem('schoolName') : '') || 'ALL CORE SOLUTION';
+  const schoolName = activeSchool?.schoolName || activeUser?.tenant?.schoolName || activeUser?.schoolName || (localStorage.getItem('schoolName') !== 'Greenwood International School' ? localStorage.getItem('schoolName') : '') || 'ALL CORE SOLUTION';
 
   const quickLinks = [
     // General & Navigation
